@@ -6,6 +6,7 @@ backend/__pycache__/
 *.pyo
 backend/.pytest_cache/
 backend/checkerai.db
+*.db
 backend/storage/
 .env
 backend/.env
