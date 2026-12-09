@@ -2,8 +2,9 @@ import crypto from "crypto";
 import { NextResponse } from "next/server";
 import { fetchPublicUrlText, validateAndParseUpload } from "@/lib/engines/parser";
 import { runSimilarityEngine, SIMILARITY_ENGINE_VERSION, type CorpusDoc } from "@/lib/engines/similarity";
-import { runAiDetectionEngine, AI_ENGINE_VERSION } from "@/lib/engines/ai-detector";
+import { runAiDetectionEngineAsync, AI_ENGINE_VERSION } from "@/lib/engines/ai-detector";
 import { runFactCheckEngine, FACT_ENGINE_VERSION } from "@/lib/engines/fact-checker";
+import { hfClassifySyntheticImage } from "@/lib/engines/huggingface";
 import type { ImageAnalysisItem, UnifiedReport } from "@/lib/types";
 
 const STANDARD_DISCLAIMERS = [
@@ -62,6 +63,7 @@ export async function POST(request: Request) {
       if (parsed.imageMeta) {
         const previewDataUrl =
           buf.length <= 2_500_000 ? `data:${parsed.mimeType};base64,${buf.toString("base64")}` : null;
+        const neuralImg = await hfClassifySyntheticImage(buf);
         imageAnalyses = [
           {
             id: crypto.randomUUID(),
@@ -72,12 +74,17 @@ export async function POST(request: Request) {
             height: parsed.imageMeta.height,
             file_format: parsed.imageMeta.format,
             phash: parsed.imageMeta.fingerprint,
-            synthetic_status: parsed.imageMeta.aiMetadataMarkers.length > 0 ? "metadata_flag" : "unavailable",
-            synthetic_likelihood: null,
-            synthetic_model:
-              parsed.imageMeta.aiMetadataMarkers.length > 0
-                ? "Provenance / Metadata Signature Inspector"
-                : "Optional neural vision model not enabled",
+            synthetic_status: neuralImg
+              ? "completed"
+              : parsed.imageMeta.aiMetadataMarkers.length > 0
+              ? "metadata_flag"
+              : "unavailable",
+            synthetic_likelihood: neuralImg ? neuralImg.score : null,
+            synthetic_model: neuralImg
+              ? neuralImg.model
+              : parsed.imageMeta.aiMetadataMarkers.length > 0
+              ? "Provenance / Metadata Signature Inspector"
+              : "Set free HF_API_TOKEN for neural synthetic image classification",
             manipulation_indicators: {
               ela_mean_error: parsed.imageMeta.estimatedJpegQuality || "Not JPEG / uncompressed",
               ela_anomalous_blocks: parsed.imageMeta.aiMetadataMarkers.length,
@@ -174,7 +181,7 @@ export async function POST(request: Request) {
 
     const aiRes =
       config.run_ai_detection !== false && extractedText.trim()
-        ? runAiDetectionEngine(extractedText)
+        ? await runAiDetectionEngineAsync(extractedText)
         : null;
 
     const fcRes =

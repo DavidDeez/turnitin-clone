@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: checkerai-python-backend
+    runtime: docker
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /api/v1/system/health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ENABLE_EXTERNAL_SEARCH
+        value: "true"
+      - key: ENABLE_HF_MODELS
+        value: "false"
+      - key: FRONTEND_ORIGIN
+        value: "*"

@@ -1,6 +1,7 @@
 import type { AIDetectionResult, ParagraphAIScore } from "@/lib/types";
+import { hfClassifyAiText, isHuggingFaceConfigured } from "./huggingface";
 
-export const AI_ENGINE_VERSION = "checker-aidetect-2.0.0-9signal";
+export const AI_ENGINE_VERSION = "checker-aidetect-2.1.0-hybrid";
 const MIN_WORDS = 40;
 
 const STRONG_AI_LEXICON = [
@@ -332,5 +333,56 @@ export function runAiDetectionEngine(text: string): AIDetectionResult {
       top_reasons: docFeats.reasons,
     },
     limitations,
+  };
+}
+
+/**
+ * Hybrid Neural + 9-Signal AI Detector.
+ * Uses free-tier Hugging Face RoBERTa classifier when HF_API_TOKEN is set,
+ * blended with 9-signal stylometry, and falls back honestly when unavailable.
+ */
+export async function runAiDetectionEngineAsync(text: string): Promise<AIDetectionResult> {
+  const base = runAiDetectionEngine(text);
+  if (base.status !== "completed" || base.document_score === null || !isHuggingFaceConfigured()) {
+    return base;
+  }
+
+  const docNeural = await hfClassifyAiText(text);
+  if (!docNeural) return base;
+
+  const updatedParagraphs = await Promise.all(
+    base.paragraph_scores.map(async (p, idx) => {
+      if (idx >= 5) return p; // respect free-tier rate limits
+      const pNeural = await hfClassifyAiText(p.text);
+      if (!pNeural) return p;
+      const blended = Number((0.7 * pNeural.score + 0.3 * p.score).toFixed(4));
+      return {
+        ...p,
+        score: blended,
+        classification: classify(blended),
+        flagged: blended >= 0.58,
+      };
+    })
+  );
+
+  const blendedDoc = Number((0.7 * docNeural.score + 0.3 * base.document_score).toFixed(4));
+  const totalWords = updatedParagraphs.reduce((a, p) => a + p.word_count, 0);
+  const flaggedWords = updatedParagraphs.filter((p) => p.flagged).reduce((a, p) => a + p.word_count, 0);
+  const flaggedPct = totalWords ? Number(((flaggedWords / totalWords) * 100).toFixed(2)) : base.flagged_passage_percentage;
+
+  return {
+    ...base,
+    detector_mode: "hybrid_neural_roberta+9signal",
+    model_name: `${docNeural.model} + CheckerAI 9-Signal Forensic Engine`,
+    document_score: blendedDoc,
+    classification: classify(blendedDoc),
+    calibration_status: "uncalibrated_hybrid_neural_indicator",
+    flagged_passage_percentage: flaggedPct,
+    paragraph_scores: updatedParagraphs,
+    signals: {
+      ...base.signals,
+      neural_classifier_score: docNeural.score,
+      neural_model: docNeural.model,
+    },
   };
 }

@@ -85,11 +85,29 @@ export function UnifiedReportView({ report: initialReport }: { report: UnifiedRe
 
   const primaryVerdict = (() => {
     if (report.image_analyses.length > 0 && !report.extracted_text.trim()) {
+      const firstImg = report.image_analyses[0];
+      const synthPct =
+        firstImg.synthetic_likelihood !== null && firstImg.synthetic_likelihood !== undefined
+          ? Math.round(firstImg.synthetic_likelihood * 100)
+          : null;
       const markers = report.image_analyses.flatMap((im) =>
         Array.isArray(im.manipulation_indicators?.ai_metadata_markers)
           ? (im.manipulation_indicators.ai_metadata_markers as string[])
           : []
       );
+      if (synthPct !== null) {
+        return {
+          headline:
+            synthPct >= 65
+              ? `${synthPct}% Likely AI-Generated Image`
+              : synthPct >= 40
+              ? `${synthPct}% Uncertain / Potentially Edited Image`
+              : `${100 - synthPct}% Likely Authentic Image (${synthPct}% Synthetic Indicator)`,
+          badge: synthPct >= 65 ? "High synthetic image indicator" : "Neural vision classification",
+          accent: synthPct >= 65 ? "var(--status-danger)" : synthPct >= 40 ? "var(--status-warning)" : "var(--status-success)",
+          summary: `Classified via ${firstImg.synthetic_model}.${markers.length ? ` Also found metadata marker: ${markers[0]}.` : " Inspect the Image Forensics tab for EXIF, C2PA, and quantization details."}`,
+        };
+      }
       if (markers.length > 0) {
         return {
           headline: "AI / Generative Provenance Metadata Detected",

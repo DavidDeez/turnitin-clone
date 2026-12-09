@@ -1,8 +1,9 @@
 import crypto from "crypto";
 import type { CitationCheckItem, ClaimEvidence, ClaimItem } from "@/lib/types";
 import type { CorpusDoc } from "./similarity";
+import { searchLiveWeb } from "./web-search";
 
-export const FACT_ENGINE_VERSION = "checker-factcheck-2.0.0-rag";
+export const FACT_ENGINE_VERSION = "checker-factcheck-2.1.0-liveweb-rag";
 
 const OPINION_MARKERS = [
   "i think", "i believe", "in my opinion", "we should", "ought to", "arguably",
@@ -228,12 +229,20 @@ export async function runFactCheckEngine(
       }
 
       if (enableExternalSources && query) {
-        const [wiki, openAlex, crossref] = await Promise.all([
+        const [wiki, openAlex, crossref, webHits] = await Promise.all([
           queryWikipedia(query),
           queryOpenAlex(query),
           c.type === "scientific" || c.type === "statistic" ? queryCrossref(query) : Promise.resolve([]),
+          searchLiveWeb(query, 2),
         ]);
-        rawSources.push(...wiki, ...openAlex, ...crossref);
+        const webSources = webHits.map((w) => ({
+          provider: w.provider,
+          title: w.title,
+          url: w.url,
+          text: w.snippet,
+          published_at: null,
+        }));
+        rawSources.push(...wiki, ...openAlex, ...crossref, ...webSources);
       }
 
       const evidence: ClaimEvidence[] = [];

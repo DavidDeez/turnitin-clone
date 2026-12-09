@@ -1,7 +1,9 @@
 import crypto from "crypto";
 import type { SimilarityMatch } from "@/lib/types";
+import { searchLiveWeb } from "./web-search";
+import { denseCosine, hfComputeEmbeddings, isHuggingFaceConfigured } from "./huggingface";
 
-export const SIMILARITY_ENGINE_VERSION = "checker-sim-2.0.0-multisource";
+export const SIMILARITY_ENGINE_VERSION = "checker-sim-2.1.0-liveweb-neural";
 
 const COMMON_PHRASES = [
   "in conclusion it can be seen that",
@@ -391,13 +393,21 @@ export async function runSimilarityEngine(
   if (enableExternalSources) {
     const queries = buildSectionQueries(docSpans);
     if (queries.length) {
-      const [wiki, openAlex, crossref, arxiv] = await Promise.all([
+      const [wiki, openAlex, crossref, arxiv, liveWeb] = await Promise.all([
         fetchWikipedia(queries),
         fetchOpenAlex(queries),
         fetchCrossref(queries),
         fetchArxiv(queries),
+        searchLiveWeb(queries[0], 4),
       ]);
-      allCorpus.push(...wiki, ...openAlex, ...crossref, ...arxiv);
+      const webDocs: CorpusDoc[] = liveWeb.map((w) => ({
+        id: null,
+        title: w.title,
+        url: w.url,
+        scope: w.provider,
+        text: w.snippet,
+      }));
+      allCorpus.push(...wiki, ...openAlex, ...crossref, ...arxiv, ...webDocs);
     }
   }
 
@@ -422,10 +432,24 @@ export async function runSimilarityEngine(
     idf.set(k, Math.log((totalSents + 1) / (count + 1)) + 1);
   }
 
+  // Optional dense neural semantic embeddings via free-tier Hugging Face Inference API
+  let docEmbeddings: number[][] | null = null;
+  let srcEmbeddings: number[][] | null = null;
+  const semanticCandidates = srcPool.slice(0, 12);
+  if (isHuggingFaceConfigured() && docSpans.length > 0 && semanticCandidates.length > 0) {
+    const [dEmb, sEmb] = await Promise.all([
+      hfComputeEmbeddings(docSpans.slice(0, 12).map((s) => s.text)),
+      hfComputeEmbeddings(semanticCandidates.map((c) => c.span.text)),
+    ]);
+    docEmbeddings = dEmb;
+    srcEmbeddings = sEmb;
+  }
+
   const matches: SimilarityMatch[] = [];
   const seenInternal = new Map<string, SentenceSpan>();
 
-  for (const ds of docSpans) {
+  for (let dIdx = 0; dIdx < docSpans.length; dIdx++) {
+    const ds = docSpans[dIdx];
     let exclReason: string | null = null;
     if (ds.inRefs && (excludeRefs || excludeBib)) exclReason = "references_or_bibliography";
     else if (ds.isQuoted && excludeQuotes) exclReason = "quoted_text";
@@ -460,10 +484,15 @@ export async function runSimilarityEngine(
     let bestScore = 0;
     let bestMatch: { doc: CorpusDoc; span: SentenceSpan; matchType: string; score: number } | null = null;
 
-    for (const item of srcPool) {
+    for (let sIdx = 0; sIdx < srcPool.length; sIdx++) {
+      const item = srcPool[sIdx];
       const j3 = jaccard(ds.shingles3, item.span.shingles3);
       const j4 = jaccard(ds.shingles4, item.span.shingles4);
       const cos = stemCosine(ds.stems, item.span.stems, idf);
+      const sem =
+        docEmbeddings && srcEmbeddings && dIdx < docEmbeddings.length && sIdx < srcEmbeddings.length
+          ? denseCosine(docEmbeddings[dIdx], srcEmbeddings[sIdx])
+          : 0;
 
       const isExact =
         ds.norm === item.span.norm ||
@@ -471,13 +500,13 @@ export async function runSimilarityEngine(
         j4 >= 0.78 ||
         j3 >= 0.84;
 
-      const combined = isExact ? Math.max(0.95, j3, cos) : Math.max(j3, j4 * 1.05, cos);
+      const combined = isExact ? Math.max(0.95, j3, cos) : Math.max(j3, j4 * 1.05, cos, sem);
 
       if (combined > bestScore) {
         let mType = "";
         if (isExact) mType = "exact";
         else if (cos >= 0.56 || j3 >= 0.36 || j4 >= 0.28) mType = "near_duplicate";
-        else if (cos >= 0.44 && ds.stems.length >= 5) mType = "paraphrase";
+        else if (sem >= 0.78 || (cos >= 0.44 && ds.stems.length >= 5)) mType = "paraphrase";
 
         if (mType) {
           bestScore = combined;
