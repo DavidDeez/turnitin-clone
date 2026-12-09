@@ -20,7 +20,7 @@ import {
   Tooltip,
   Cell,
 } from "recharts";
-import { api } from "@/lib/api";
+import { toggleSaveLocalReport } from "@/lib/local-reports";
 import type { UnifiedReport } from "@/lib/types";
 import { InteractiveDocumentViewer } from "./InteractiveDocumentViewer";
 import { ImageForensicsViewer } from "./ImageForensicsViewer";
@@ -33,35 +33,31 @@ export function UnifiedReportView({ report: initialReport }: { report: UnifiedRe
   const [exporting, setExporting] = useState<string | null>(null);
   const [exportError, setExportError] = useState<string | null>(null);
 
-  const handleToggleSave = async () => {
+  const handleToggleSave = () => {
     if (report.is_sample) return;
-    try {
-      const res = await api.toggleSaveReport(report.id);
-      setReport((prev) => ({ ...prev, is_saved: res.is_saved }));
-    } catch {
-      // ignore
-    }
+    const nextSaved = toggleSaveLocalReport(report.id);
+    setReport((prev) => ({ ...prev, is_saved: nextSaved }));
   };
 
   const handleExport = async (fmt: "pdf" | "json" | "csv") => {
     setExportError(null);
-    if (report.is_sample) {
-      if (fmt === "json") {
-        const blob = new Blob([JSON.stringify(report, null, 2)], { type: "application/json" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = `${report.report_code}.json`;
-        a.click();
-        URL.revokeObjectURL(url);
-      } else {
-        setExportError("PDF and CSV server exports are available for your analyzed documents. Sign in and run an analysis to export PDF/CSV.");
-      }
-      return;
-    }
     setExporting(fmt);
     try {
-      await api.downloadExport(report.id, fmt, `${report.report_code}.${fmt}`);
+      const res = await fetch(`/api/v1/public/export/${fmt}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(report),
+      });
+      if (!res.ok) throw new Error("Export failed.");
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${report.report_code}.${fmt}`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
     } catch (e) {
       setExportError(e instanceof Error ? e.message : "Export failed");
     } finally {

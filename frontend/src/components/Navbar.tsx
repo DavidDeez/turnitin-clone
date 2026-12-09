@@ -2,35 +2,19 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { ShieldCheck, Menu, X, LogOut, Settings, FileSearch, LayoutDashboard } from "lucide-react";
-import { useAuth } from "@/lib/auth-context";
+import { usePathname } from "next/navigation";
+import { ShieldCheck, Menu, X } from "lucide-react";
+
+const NAV_LINKS = [
+  { href: "/", label: "Analyze" },
+  { href: "/dashboard", label: "History" },
+  { href: "/sample-report", label: "Sample report" },
+  { href: "/privacy", label: "Privacy" },
+];
 
 export function Navbar() {
-  const { user, logout } = useAuth();
   const pathname = usePathname();
-  const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
-
-  const navLinks = user
-    ? [
-        { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-        { href: "/analyze", label: "Analyze", icon: FileSearch },
-        { href: "/sample-report", label: "Sample report", icon: null },
-        { href: "/privacy", label: "Privacy", icon: null },
-        { href: "/settings", label: "Settings", icon: Settings },
-      ]
-    : [
-        { href: "/sample-report", label: "Sample report", icon: null },
-        { href: "/privacy", label: "Privacy & security", icon: null },
-        { href: "/#pricing", label: "Pricing", icon: null },
-        { href: "/#faq", label: "FAQ", icon: null },
-      ];
-
-  const handleLogout = async () => {
-    await logout();
-    router.push("/");
-  };
 
   return (
     <header
@@ -43,7 +27,7 @@ export function Navbar() {
     >
       <div className="container-checker h-16 flex items-center justify-between gap-4">
         <Link
-          href={user ? "/dashboard" : "/"}
+          href="/"
           className="flex items-center gap-2.5 font-semibold text-lg tracking-tight"
           style={{ color: "var(--ink-primary)" }}
         >
@@ -61,7 +45,7 @@ export function Navbar() {
         </Link>
 
         <nav className="hidden md:flex items-center gap-6" aria-label="Primary navigation">
-          {navLinks.map((item) => {
+          {NAV_LINKS.map((item) => {
             const active = pathname === item.href;
             return (
               <Link
@@ -79,30 +63,9 @@ export function Navbar() {
         </nav>
 
         <div className="hidden md:flex items-center gap-3">
-          {user ? (
-            <>
-              <span className="text-sm" style={{ color: "var(--ink-muted)" }}>
-                {user.full_name}
-              </span>
-              <button
-                type="button"
-                onClick={handleLogout}
-                className="btn-secondary !py-1.5 !px-3 text-sm"
-              >
-                <LogOut className="w-4 h-4" />
-                Sign out
-              </button>
-            </>
-          ) : (
-            <>
-              <Link href="/auth" className="btn-secondary !py-1.5 !px-3.5 text-sm">
-                Sign in
-              </Link>
-              <Link href="/analyze" className="btn-primary !py-1.5 !px-3.5 text-sm">
-                Analyze a Document
-              </Link>
-            </>
-          )}
+          <Link href="/sample-report" className="btn-secondary !py-1.5 !px-3.5 text-sm">
+            Explore Sample Report
+          </Link>
         </div>
 
         <button
@@ -124,7 +87,7 @@ export function Navbar() {
             borderColor: "var(--border-subtle)",
           }}
         >
-          {navLinks.map((item) => (
+          {NAV_LINKS.map((item) => (
             <Link
               key={item.href}
               href={item.href}
@@ -135,37 +98,6 @@ export function Navbar() {
               {item.label}
             </Link>
           ))}
-          <div className="pt-2 border-t flex gap-2" style={{ borderColor: "var(--border-subtle)" }}>
-            {user ? (
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileOpen(false);
-                  void handleLogout();
-                }}
-                className="btn-secondary w-full text-sm"
-              >
-                Sign out
-              </button>
-            ) : (
-              <>
-                <Link
-                  href="/auth"
-                  onClick={() => setMobileOpen(false)}
-                  className="btn-secondary flex-1 text-sm"
-                >
-                  Sign in
-                </Link>
-                <Link
-                  href="/analyze"
-                  onClick={() => setMobileOpen(false)}
-                  className="btn-primary flex-1 text-sm"
-                >
-                  Analyze
-                </Link>
-              </>
-            )}
-          </div>
         </div>
       )}
     </header>

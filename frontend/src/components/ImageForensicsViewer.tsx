@@ -18,6 +18,10 @@ function ProtectedArtifactImage({
 
   useEffect(() => {
     if (!url) return;
+    if (url.startsWith("data:") || url.startsWith("http://") || url.startsWith("https://")) {
+      setBlobUrl(url);
+      return;
+    }
     let active = true;
     let created: string | null = null;
     const token = getStoredToken();

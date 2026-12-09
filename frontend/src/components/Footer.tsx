@@ -46,10 +46,10 @@ export function Footer() {
           </h3>
           <ul className="space-y-2 text-sm" style={{ color: "var(--ink-muted)" }}>
             <li>
-              <Link href="/privacy">Privacy & data retention</Link>
+              <Link href="/dashboard">Analysis history</Link>
             </li>
             <li>
-              <Link href="/settings">Corpus & account settings</Link>
+              <Link href="/privacy">Privacy & data governance</Link>
             </li>
             <li>
               <Link href="/#faq">Methodology FAQ</Link>
