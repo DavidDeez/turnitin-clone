@@ -26,7 +26,7 @@ export default function DashboardPage() {
 
   if (authLoading) {
     return (
-      <div className="container-veritas py-16 text-sm" style={{ color: "var(--ink-muted)" }}>
+      <div className="container-checker py-16 text-sm" style={{ color: "var(--ink-muted)" }}>
         Loading workspace...
       </div>
     );
@@ -34,7 +34,7 @@ export default function DashboardPage() {
 
   if (!user) {
     return (
-      <div className="container-veritas py-16">
+      <div className="container-checker py-16">
         <div className="surface-panel max-w-lg mx-auto p-8 text-center space-y-4">
           <h1 className="text-2xl font-semibold">Sign in to access your dashboard</h1>
           <p className="text-sm" style={{ color: "var(--ink-secondary)" }}>
@@ -59,7 +59,7 @@ export default function DashboardPage() {
     : 0;
 
   return (
-    <div className="container-veritas py-10 space-y-8">
+    <div className="container-checker py-10 space-y-8">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl sm:text-3xl font-semibold">
@@ -79,7 +79,7 @@ export default function DashboardPage() {
       {error && (
         <div className="surface-panel p-4 flex items-center gap-2 text-sm" style={{ borderColor: "var(--status-danger)" }}>
           <AlertCircle className="w-4 h-4" style={{ color: "var(--status-danger)" }} />
-          <span>Unable to load dashboard data. Ensure the VeritasAI backend is running.</span>
+          <span>Unable to load dashboard data. Ensure the CheckerAI backend is running.</span>
         </div>
       )}
 

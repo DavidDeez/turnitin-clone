@@ -19,7 +19,7 @@ export default function ReportDetailPage() {
 
   if (isLoading) {
     return (
-      <div className="container-veritas py-16 text-sm" style={{ color: "var(--ink-muted)" }}>
+      <div className="container-checker py-16 text-sm" style={{ color: "var(--ink-muted)" }}>
         Loading integrity report...
       </div>
     );
@@ -27,7 +27,7 @@ export default function ReportDetailPage() {
 
   if (error || !data) {
     return (
-      <div className="container-veritas py-16">
+      <div className="container-checker py-16">
         <div className="surface-panel max-w-lg mx-auto p-8 text-center space-y-4">
           <h1 className="text-xl font-semibold">Report unavailable</h1>
           <p className="text-sm" style={{ color: "var(--ink-secondary)" }}>

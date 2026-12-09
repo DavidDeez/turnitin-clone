@@ -22,7 +22,7 @@ const nowIso = "2026-12-09T12:00:00Z";
 
 export const SAMPLE_REPORT_FALLBACK: UnifiedReport = {
   id: "sample-report-001",
-  report_code: "VRT-SAMPLE-001",
+  report_code: "CHK-SAMPLE-001",
   is_sample: true,
   is_saved: false,
   analysis_job_id: "sample-job-001",
@@ -35,10 +35,10 @@ export const SAMPLE_REPORT_FALLBACK: UnifiedReport = {
   extracted_text: SAMPLE_TEXT,
   created_at: nowIso,
   engine_versions: {
-    similarity: "veritas-sim-1.2.0",
-    ai_text: "veritas-aidetect-1.1.0",
-    image_forensics: "veritas-imgforensics-1.0.0",
-    fact_check: "veritas-factcheck-1.1.0",
+    similarity: "checker-sim-1.2.0",
+    ai_text: "checker-aidetect-1.1.0",
+    image_forensics: "checker-imgforensics-1.0.0",
+    fact_check: "checker-factcheck-1.1.0",
   },
   overview: {
     overall_similarity_pct: 14.8,
@@ -83,8 +83,8 @@ export const SAMPLE_REPORT_FALLBACK: UnifiedReport = {
   ai_detection: {
     status: "completed",
     detector_mode: "stylometric_heuristic",
-    model_name: "VeritasAI Stylometric Analyzer (Sample Demonstration)",
-    model_version: "veritas-aidetect-1.1.0",
+    model_name: "CheckerAI Stylometric Analyzer (Sample Demonstration)",
+    model_version: "checker-aidetect-1.1.0",
     document_score: 0.56,
     classification: "ai_assisted_possible",
     calibration_status: "uncalibrated_stylometric_indicator (sample demonstration)",
@@ -211,7 +211,7 @@ export const SAMPLE_REPORT_FALLBACK: UnifiedReport = {
     },
   ],
   disclaimers: [
-    "THIS IS A CLEARLY LABELED SAMPLE REPORT demonstrating VeritasAI's unified reporting interface.",
+    "THIS IS A CLEARLY LABELED SAMPLE REPORT demonstrating CheckerAI's unified reporting interface.",
     "Text similarity is not plagiarism. Overlapping passages may represent properly cited quotations, common terminology, or shared public facts.",
     "AI writing likelihood indicators are statistical and uncalibrated; they must never be used as sole evidence of misconduct.",
     "Factual verification reflects only retrieved evidence excerpts and should be reviewed alongside primary sources.",

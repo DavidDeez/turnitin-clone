@@ -63,7 +63,7 @@ def eval_similarity() -> Dict[str, object]:
         y_true.append(label)
         y_pred.append(1 if res["summary"]["overall_similarity_pct"] >= 30.0 else 0)
     return {
-        "dataset": "VeritasAI Synthetic Unit Similarity Fixture (MIT, internal smoke benchmark)",
+        "dataset": "CheckerAI Synthetic Unit Similarity Fixture (MIT, internal smoke benchmark)",
         "engine_version": SIM_VERSION,
         "sample_size": len(samples),
         "metrics": _binary_metrics(y_true, y_pred),
@@ -111,7 +111,7 @@ def eval_ai_detection() -> Dict[str, object]:
         y_true.append(label)
         y_pred.append(1 if score >= 0.55 else 0)
     return {
-        "dataset": "VeritasAI Synthetic Stylometric Smoke Fixture (MIT, N=4)",
+        "dataset": "CheckerAI Synthetic Stylometric Smoke Fixture (MIT, N=4)",
         "engine_version": AI_VERSION,
         "sample_size": len(samples),
         "metrics": _binary_metrics(y_true, y_pred),
@@ -140,7 +140,7 @@ def eval_fact_checking() -> Dict[str, object]:
     res = verify_claims(text, local_corpus=local_corpus, enable_external_sources=False)
     verdicts = [c["verdict"] for c in res["claims"]]
     return {
-        "dataset": "VeritasAI Local RAG Verification Smoke Fixture (MIT, N=2)",
+        "dataset": "CheckerAI Local RAG Verification Smoke Fixture (MIT, N=2)",
         "engine_version": FC_VERSION,
         "claims_evaluated": len(verdicts),
         "verdicts": verdicts,

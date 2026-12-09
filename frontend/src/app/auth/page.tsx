@@ -69,12 +69,12 @@ export default function AuthPage() {
   };
 
   return (
-    <div className="container-veritas py-14 flex justify-center">
+    <div className="container-checker py-14 flex justify-center">
       <div className="surface-panel w-full max-w-md p-8 space-y-6">
         <div className="space-y-2">
           <div className="flex items-center gap-2 font-semibold text-base">
             <ShieldCheck className="w-5 h-5" style={{ color: "var(--accent-teal)" }} />
-            <span>VeritasAI Workspace</span>
+            <span>CheckerAI Workspace</span>
           </div>
           <h1 className="text-2xl font-semibold">
             {mode === "login"
@@ -152,7 +152,7 @@ export default function AuthPage() {
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   placeholder="Dr. Maya Lin"
-                  className="input-veritas"
+                  className="input-checker"
                 />
               </div>
               <div className="grid grid-cols-2 gap-3">
@@ -165,7 +165,7 @@ export default function AuthPage() {
                     value={organization}
                     onChange={(e) => setOrganization(e.target.value)}
                     placeholder="University / Lab"
-                    className="input-veritas"
+                    className="input-checker"
                   />
                 </div>
                 <div className="space-y-1.5">
@@ -175,7 +175,7 @@ export default function AuthPage() {
                   <select
                     value={role}
                     onChange={(e) => setRole(e.target.value)}
-                    className="input-veritas"
+                    className="input-checker"
                   >
                     <option value="researcher">Researcher</option>
                     <option value="educator">Educator</option>
@@ -198,7 +198,7 @@ export default function AuthPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="name@institution.edu"
-              className="input-veritas"
+              className="input-checker"
             />
           </div>
 
@@ -214,7 +214,7 @@ export default function AuthPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Minimum 8 characters"
-                className="input-veritas"
+                className="input-checker"
               />
             </div>
           )}
@@ -230,7 +230,7 @@ export default function AuthPage() {
                   required
                   value={resetToken}
                   onChange={(e) => setResetToken(e.target.value)}
-                  className="input-veritas font-mono text-xs"
+                  className="input-checker font-mono text-xs"
                 />
               </div>
               <div className="space-y-1.5">
@@ -244,7 +244,7 @@ export default function AuthPage() {
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                   placeholder="Minimum 8 characters"
-                  className="input-veritas"
+                  className="input-checker"
                 />
               </div>
             </>

@@ -22,7 +22,7 @@ def _seed_model_registry() -> None:
         defaults = [
             {
                 "engine_key": "similarity",
-                "model_name": "VeritasAI N-Gram + MinHash + TF-IDF (+ optional Sentence-Transformers)",
+                "model_name": "CheckerAI N-Gram + MinHash + TF-IDF (+ optional Sentence-Transformers)",
                 "version": SIM_VERSION,
                 "provider": "local_open_source",
                 "license_name": "BSD-3-Clause / Apache-2.0",
@@ -32,7 +32,7 @@ def _seed_model_registry() -> None:
             },
             {
                 "engine_key": "ai_text",
-                "model_name": "VeritasAI Stylometric Analyzer / Optional Hugging Face RoBERTa",
+                "model_name": "CheckerAI Stylometric Analyzer / Optional Hugging Face RoBERTa",
                 "version": AI_VERSION,
                 "provider": "local_open_source",
                 "license_name": "MIT / Apache-2.0",
@@ -42,7 +42,7 @@ def _seed_model_registry() -> None:
             },
             {
                 "engine_key": "image_forensics",
-                "model_name": "VeritasAI EXIF + ELA + Block Residual + Copy-Move + Optional HF Vision",
+                "model_name": "CheckerAI EXIF + ELA + Block Residual + Copy-Move + Optional HF Vision",
                 "version": IMG_VERSION,
                 "provider": "local_open_source",
                 "license_name": "HPND / BSD-3-Clause",
@@ -52,7 +52,7 @@ def _seed_model_registry() -> None:
             },
             {
                 "engine_key": "fact_check",
-                "model_name": "VeritasAI RAG Claim Verifier (Wikipedia + Crossref + OpenAlex + Corpus)",
+                "model_name": "CheckerAI RAG Claim Verifier (Wikipedia + Crossref + OpenAlex + Corpus)",
                 "version": FC_VERSION,
                 "provider": "public_open_apis",
                 "license_name": "CC-BY-SA / CC0 / MIT",
@@ -82,7 +82,7 @@ async def lifespan(_app: FastAPI):
 def create_app() -> FastAPI:
     settings = get_settings()
     app = FastAPI(
-        title="VeritasAI Content Integrity & Verification API",
+        title="CheckerAI Content Integrity & Verification API",
         version="1.0.0",
         description=(
             "Evidence-based text similarity, AI writing pattern analysis, image forensics, "

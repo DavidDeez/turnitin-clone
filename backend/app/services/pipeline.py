@@ -46,11 +46,11 @@ def _update_stage(db: Session, job: AnalysisJob, progress: int, stage: str) -> N
 
 
 def _generate_report_code() -> str:
-    return f"VRT-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{secrets.token_hex(3).upper()}"
+    return f"CHK-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{secrets.token_hex(3).upper()}"
 
 
 def execute_analysis_job(job_id: str) -> None:
-    """Execute the full multi-engine VeritasAI pipeline in a background worker thread."""
+    """Execute the full multi-engine CheckerAI pipeline in a background worker thread."""
     db = SessionLocal()
     try:
         job = db.get(AnalysisJob, job_id)

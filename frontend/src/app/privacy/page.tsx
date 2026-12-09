@@ -4,11 +4,11 @@ import { Lock, Server, Globe, Trash2, ShieldAlert } from "lucide-react";
 
 export default function PrivacyPage() {
   return (
-    <div className="container-veritas py-12 max-w-4xl space-y-8">
+    <div className="container-checker py-12 max-w-4xl space-y-8">
       <div className="space-y-3">
         <h1 className="text-3xl font-semibold">Privacy, Security & Data Governance</h1>
         <p className="text-base" style={{ color: "var(--ink-secondary)" }}>
-          VeritasAI treats uploaded manuscripts, research drafts, and images as sensitive material.
+          CheckerAI treats uploaded manuscripts, research drafts, and images as sensitive material.
           This page documents exactly what is processed, where processing occurs, which external
           services are queried, and how you control deletion.
         </p>
@@ -23,7 +23,7 @@ export default function PrivacyPage() {
           <p className="text-sm leading-relaxed" style={{ color: "var(--ink-secondary)" }}>
             Document parsing (PDF, DOCX, TXT), text similarity calculations (n-gram, MinHash, TF-IDF),
             stylometric AI pattern analysis, and image forensics (EXIF, ELA, copy-move, dHash) run
-            locally on the VeritasAI backend server. Uploaded files are stored outside any public web
+            locally on the CheckerAI backend server. Uploaded files are stored outside any public web
             directory with randomized non-executable filenames.
           </p>
         </div>
@@ -34,7 +34,7 @@ export default function PrivacyPage() {
             Disclosed external services
           </div>
           <p className="text-sm leading-relaxed" style={{ color: "var(--ink-secondary)" }}>
-            Only when you enable external source lookup during analysis, VeritasAI sends short
+            Only when you enable external source lookup during analysis, CheckerAI sends short
             extracted search queries (keywords, claim phrases, or citation strings — never your full
             uploaded file) to public open APIs: Wikipedia MediaWiki API, Crossref Works API, and
             OpenAlex API. You can disable external lookups per job.

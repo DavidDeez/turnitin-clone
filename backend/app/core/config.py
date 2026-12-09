@@ -15,19 +15,19 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    app_name: str = "VeritasAI"
+    app_name: str = "CheckerAI"
     app_env: str = "development"
     debug: bool = False
     api_v1_prefix: str = "/api/v1"
 
     # Security
-    secret_key: str = "dev-insecure-change-me-in-production-veritasai-secret-key-2026"
+    secret_key: str = "dev-insecure-change-me-in-production-checkerai-secret-key-2026"
     algorithm: str = "HS256"
     access_token_expire_minutes: int = 60 * 24
     frontend_origin: str = "http://localhost:3000"
 
     # Database
-    database_url: str = "sqlite:///./veritasai.db"
+    database_url: str = "sqlite:///./checkerai.db"
     redis_url: str = ""
 
     # File storage & retention
@@ -49,7 +49,7 @@ class Settings(BaseSettings):
 
     # Public Evidence Retrieval APIs
     enable_external_search: bool = True
-    wikipedia_user_agent: str = "VeritasAI/1.0 (https://veritasai.local; academic-integrity)"
+    wikipedia_user_agent: str = "CheckerAI/1.0 (https://checkerai.local; academic-integrity)"
     crossref_mailto: str = ""
     openalex_mailto: str = ""
 

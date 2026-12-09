@@ -5,7 +5,7 @@ backend/__pycache__/
 *.pyc
 *.pyo
 backend/.pytest_cache/
-backend/veritasai.db
+backend/checkerai.db
 backend/storage/
 .env
 backend/.env

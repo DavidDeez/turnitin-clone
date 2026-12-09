@@ -85,7 +85,7 @@ def export_report_csv(report_payload: Dict[str, Any]) -> bytes:
 
 
 def export_report_pdf(report_payload: Dict[str, Any]) -> bytes:
-    """Generate a structured, evidence-backed VeritasAI PDF Integrity Report."""
+    """Generate a structured, evidence-backed CheckerAI PDF Integrity Report."""
     buf = io.BytesIO()
     doc = SimpleDocTemplate(
         buf,
@@ -94,19 +94,19 @@ def export_report_pdf(report_payload: Dict[str, Any]) -> bytes:
         rightMargin=0.75 * inch,
         topMargin=0.75 * inch,
         bottomMargin=0.75 * inch,
-        title=f"VeritasAI Integrity Report - {report_payload.get('report_code', '')}",
+        title=f"CheckerAI Integrity Report - {report_payload.get('report_code', '')}",
     )
 
     styles = getSampleStyleSheet()
     title_style = ParagraphStyle(
-        "VeritasTitle",
+        "CheckerTitle",
         parent=styles["Heading1"],
         fontSize=18,
         textColor=colors.HexColor("#0F172A"),
         spaceAfter=6,
     )
     h2_style = ParagraphStyle(
-        "VeritasH2",
+        "CheckerH2",
         parent=styles["Heading2"],
         fontSize=12.5,
         textColor=colors.HexColor("#0F766E"),
@@ -114,14 +114,14 @@ def export_report_pdf(report_payload: Dict[str, Any]) -> bytes:
         spaceAfter=6,
     )
     body_style = ParagraphStyle(
-        "VeritasBody",
+        "CheckerBody",
         parent=styles["BodyText"],
         fontSize=9.5,
         leading=13.5,
         textColor=colors.HexColor("#1E293B"),
     )
     small_style = ParagraphStyle(
-        "VeritasSmall",
+        "CheckerSmall",
         parent=styles["BodyText"],
         fontSize=8.2,
         leading=11.5,
@@ -129,7 +129,7 @@ def export_report_pdf(report_payload: Dict[str, Any]) -> bytes:
     )
 
     story = []
-    story.append(Paragraph("VeritasAI — Unified Content Integrity Report", title_style))
+    story.append(Paragraph("CheckerAI — Unified Content Integrity Report", title_style))
     story.append(
         Paragraph(
             f"<b>Document:</b> {_esc(report_payload.get('title'))}<br/>"

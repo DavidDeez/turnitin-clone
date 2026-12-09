@@ -1,4 +1,4 @@
-/* hallmark: v2.0.0 | theme: veritas-editorial-navy | genre: modern-minimal | signature: interactive-integrity-document-viewer */
+/* hallmark: v2.0.0 | theme: checker-editorial-navy | genre: modern-minimal | signature: interactive-integrity-document-viewer */
 /* critique: dark navy shell with crisp paper document surfaces, teal and indigo evidence signals, zero decorative chrome */
 @import "tailwindcss";
 
@@ -78,7 +78,7 @@ h4 {
   outline-offset: 2px;
 }
 
-.container-veritas {
+.container-checker {
   width: 100%;
   max-width: 1240px;
   margin-left: auto;
@@ -146,7 +146,7 @@ h4 {
   border-color: var(--ink-muted);
 }
 
-.input-veritas {
+.input-checker {
   width: 100%;
   background-color: var(--bg-canvas);
   color: var(--ink-primary);
@@ -156,7 +156,7 @@ h4 {
   font-size: 0.9375rem;
 }
 
-.input-veritas::placeholder {
+.input-checker::placeholder {
   color: var(--ink-muted);
 }
 

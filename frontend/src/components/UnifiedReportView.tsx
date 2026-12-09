@@ -82,7 +82,7 @@ export function UnifiedReportView({ report: initialReport }: { report: UnifiedRe
       : report.ai_detection?.status || "Not run";
 
   return (
-    <div className="container-veritas py-8 space-y-6">
+    <div className="container-checker py-8 space-y-6">
       {report.is_sample && (
         <div
           className="p-4 rounded-lg border flex items-start gap-3 text-sm"
@@ -95,7 +95,7 @@ export function UnifiedReportView({ report: initialReport }: { report: UnifiedRe
           <Info className="w-5 h-5 shrink-0 mt-0.5" style={{ color: "var(--accent-indigo)" }} />
           <div>
             <strong>Sample Integrity Report.</strong> This report uses clearly labeled demonstration
-            data so you can explore VeritasAI&apos;s interactive document viewer, similarity matches,
+            data so you can explore CheckerAI&apos;s interactive document viewer, similarity matches,
             AI writing indicators, and evidence-backed factual verification before uploading your own files.
           </div>
         </div>

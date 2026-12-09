@@ -12,7 +12,7 @@ export const API_BASE =
 
 export const API_ORIGIN = API_BASE.replace(/\/api\/v1\/?$/, "");
 
-const TOKEN_KEY = "veritasai_access_token";
+const TOKEN_KEY = "checkerai_access_token";
 
 export function getStoredToken(): string | null {
   if (typeof window === "undefined") return null;

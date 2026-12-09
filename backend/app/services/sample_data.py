@@ -19,7 +19,7 @@ International Energy Agency (2024). Renewables 2023: Analysis and forecast to 20
 
 
 def get_sample_integrity_report() -> Dict[str, Any]:
-    """Return a clearly labeled sample integrity report demonstrating all VeritasAI report capabilities."""
+    """Return a clearly labeled sample integrity report demonstrating all CheckerAI report capabilities."""
     now = datetime.now(timezone.utc)
     p1_start = SAMPLE_TEXT.find("According to the International Energy Agency")
     p1_text = "According to the International Energy Agency, global renewable electricity capacity additions reached approximately 510 gigawatts in 2023."
@@ -34,7 +34,7 @@ def get_sample_integrity_report() -> Dict[str, Any]:
 
     return {
         "id": "sample-report-001",
-        "report_code": "VRT-SAMPLE-001",
+        "report_code": "CHK-SAMPLE-001",
         "is_sample": True,
         "is_saved": False,
         "analysis_job_id": "sample-job-001",
@@ -47,10 +47,10 @@ def get_sample_integrity_report() -> Dict[str, Any]:
         "extracted_text": SAMPLE_TEXT,
         "created_at": now.isoformat(),
         "engine_versions": {
-            "similarity": "veritas-sim-1.2.0",
-            "ai_text": "veritas-aidetect-1.1.0",
-            "image_forensics": "veritas-imgforensics-1.0.0",
-            "fact_check": "veritas-factcheck-1.1.0",
+            "similarity": "checker-sim-1.2.0",
+            "ai_text": "checker-aidetect-1.1.0",
+            "image_forensics": "checker-imgforensics-1.0.0",
+            "fact_check": "checker-factcheck-1.1.0",
         },
         "overview": {
             "overall_similarity_pct": 14.8,
@@ -95,8 +95,8 @@ def get_sample_integrity_report() -> Dict[str, Any]:
         "ai_detection": {
             "status": "completed",
             "detector_mode": "stylometric_heuristic",
-            "model_name": "VeritasAI Stylometric Analyzer (Sample Demonstration)",
-            "model_version": "veritas-aidetect-1.1.0",
+            "model_name": "CheckerAI Stylometric Analyzer (Sample Demonstration)",
+            "model_version": "checker-aidetect-1.1.0",
             "document_score": 0.56,
             "classification": "ai_assisted_possible",
             "calibration_status": "uncalibrated_stylometric_indicator (sample demonstration)",
@@ -219,7 +219,7 @@ def get_sample_integrity_report() -> Dict[str, Any]:
             }
         ],
         "disclaimers": [
-            "THIS IS A CLEARLY LABELED SAMPLE REPORT demonstrating VeritasAI's unified reporting interface.",
+            "THIS IS A CLEARLY LABELED SAMPLE REPORT demonstrating CheckerAI's unified reporting interface.",
             "Text similarity is not plagiarism. Overlapping passages may represent properly cited quotations, common terminology, or shared public facts.",
             "AI writing likelihood indicators are statistical and uncalibrated; they must never be used as sole evidence of misconduct.",
             "Factual verification reflects only retrieved evidence excerpts and should be reviewed alongside primary sources.",

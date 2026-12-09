@@ -18,7 +18,7 @@ router = APIRouter(prefix="/system", tags=["System & Transparency"])
 
 @router.get("/health")
 def health_check() -> Dict[str, str]:
-    return {"status": "ok", "service": "VeritasAI API"}
+    return {"status": "ok", "service": "CheckerAI API"}
 
 
 @router.get("/engines")

@@ -1,9 +1,9 @@
 # Local Open-Source Model & Free-First Setup Guide
 
-VeritasAI operates in **free-first mode** by default with zero mandatory paid API keys.
+CheckerAI operates in **free-first mode** by default with zero mandatory paid API keys.
 
 ## 1. Default Lightweight Local Engines (Installed Out of the Box)
-With `backend/requirements.txt` installed, VeritasAI runs:
+With `backend/requirements.txt` installed, CheckerAI runs:
 - **Text Similarity**: Exact sentence matching, 3-gram shingling, MinHash signature estimation, and TF-IDF cosine similarity (`scikit-learn`).
 - **AI Writing Patterns**: Transparent stylometric analyzer (burstiness CV, moving-average type-token ratio, trigram repetition, discourse marker density) clearly labeled as an uncalibrated heuristic.
 - **Image Forensics**: EXIF/PNG metadata extraction (`Pillow`), Error Level Analysis (ELA) residual heatmap generation, spatial block anomaly detection, copy-move block hashing, and 64-bit dHash local corpus similarity.
@@ -25,7 +25,7 @@ HF_EMBEDDING_MODEL=sentence-transformers/all-MiniLM-L6-v2
 HF_IMAGE_AUTH_MODEL=umm-maybe/AI-image-detector
 ```
 
-> **Note**: First run downloads open-source model weights from Hugging Face Hub into your local cache (`~/.cache/huggingface`). If a model fails to load, VeritasAI displays an explicit `unavailable` status rather than fabricating a score.
+> **Note**: First run downloads open-source model weights from Hugging Face Hub into your local cache (`~/.cache/huggingface`). If a model fails to load, CheckerAI displays an explicit `unavailable` status rather than fabricating a score.
 
 ## 3. Optional Local Ollama Provider
 To run a local open-weights LLM via [Ollama](https://ollama.com):

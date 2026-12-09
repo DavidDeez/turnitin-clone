@@ -4,10 +4,10 @@
 
 | Engine | Version | Default Method | Optional Upgrade | Known Limitations |
 |---|---|---|---|---|
-| **Text Similarity** | `veritas-sim-1.2.0` | Exact + 3-gram + MinHash + TF-IDF + Wikipedia | Sentence-Transformers (`all-MiniLM-L6-v2`) | Searches only user corpus, local references, and permitted public APIs. Does **not** access Turnitin's proprietary repository. Overlap is not plagiarism. |
-| **AI Text Detection** | `veritas-aidetect-1.1.0` | Transparent stylometric analyzer | Hugging Face RoBERTa classifier | Uncalibrated indicator. Higher false-positive risk on formal academic writing, non-native English authors, and heavily edited prose. Never sole proof of misconduct. |
-| **Image Forensics** | `veritas-imgforensics-1.0.0` | EXIF + ELA heatmap + block residual + copy-move + dHash | HF Vision (`AI-image-detector`) + RapidOCR | ELA is sensitive to JPEG re-compression/resizing. Missing EXIF does not prove manipulation. Visual similarity searches local corpus only, not the open web. |
-| **Fact-Checking & Citations** | `veritas-factcheck-1.1.0` | Claim extraction + Wikipedia / Crossref / OpenAlex / Corpus RAG | Local Ollama LLM grounded on evidence | Coverage limited to indexed open APIs and user corpus. Returns `Unverified` when evidence is insufficient. Unfound citations are not automatically declared fabricated. |
+| **Text Similarity** | `checker-sim-1.2.0` | Exact + 3-gram + MinHash + TF-IDF + Wikipedia | Sentence-Transformers (`all-MiniLM-L6-v2`) | Searches only user corpus, local references, and permitted public APIs. Does **not** access Turnitin's proprietary repository. Overlap is not plagiarism. |
+| **AI Text Detection** | `checker-aidetect-1.1.0` | Transparent stylometric analyzer | Hugging Face RoBERTa classifier | Uncalibrated indicator. Higher false-positive risk on formal academic writing, non-native English authors, and heavily edited prose. Never sole proof of misconduct. |
+| **Image Forensics** | `checker-imgforensics-1.0.0` | EXIF + ELA heatmap + block residual + copy-move + dHash | HF Vision (`AI-image-detector`) + RapidOCR | ELA is sensitive to JPEG re-compression/resizing. Missing EXIF does not prove manipulation. Visual similarity searches local corpus only, not the open web. |
+| **Fact-Checking & Citations** | `checker-factcheck-1.1.0` | Claim extraction + Wikipedia / Crossref / OpenAlex / Corpus RAG | Local Ollama LLM grounded on evidence | Coverage limited to indexed open APIs and user corpus. Returns `Unverified` when evidence is insufficient. Unfound citations are not automatically declared fabricated. |
 
 ## 2. Implemented vs. Experimental Features
 

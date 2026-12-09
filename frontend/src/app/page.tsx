@@ -71,8 +71,8 @@ const FAQS = [
     a: "No. AI writing indicators are probabilistic and uncalibrated unless explicitly evaluated on your domain. Formal academic writing and non-native English prose can trigger false positives. Human review is mandatory.",
   },
   {
-    q: "Does VeritasAI use Turnitin's proprietary student paper database?",
-    a: "No. VeritasAI is an independent open-architecture platform. It compares against your private authorized corpus, local reference documents, and permitted public APIs (Wikipedia, Crossref, OpenAlex).",
+    q: "Does CheckerAI use Turnitin's proprietary student paper database?",
+    a: "No. CheckerAI is an independent open-architecture platform. It compares against your private authorized corpus, local reference documents, and permitted public APIs (Wikipedia, Crossref, OpenAlex).",
   },
   {
     q: "Are uploaded documents used to train AI models?",
@@ -85,7 +85,7 @@ export default function LandingPage() {
     <div>
       {/* Hero Section — headline, one sentence, primary & secondary CTAs visible above 1280x800 */}
       <section className="border-b" style={{ borderColor: "var(--border-subtle)" }}>
-        <div className="container-veritas py-16 lg:py-24 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        <div className="container-checker py-16 lg:py-24 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           <div className="lg:col-span-7 space-y-6">
             <h1 className="text-4xl sm:text-5xl lg:text-[3.4rem] font-semibold leading-[1.08]">
               Know What&apos;s Original. Verify What&apos;s True.
@@ -112,7 +112,7 @@ export default function LandingPage() {
               <div className="flex items-center justify-between border-b pb-3" style={{ borderColor: "var(--doc-border)" }}>
                 <div>
                   <div className="text-xs font-mono" style={{ color: "var(--doc-muted)" }}>
-                    VRT-SAMPLE-001 · Unified report preview
+                    CHK-SAMPLE-001 · Unified report preview
                   </div>
                   <div className="text-sm font-semibold mt-0.5" style={{ color: "var(--doc-ink)" }}>
                     Global Renewable Energy Transition (Sample)
@@ -190,7 +190,7 @@ export default function LandingPage() {
       </section>
 
       {/* Four Independent Engines */}
-      <section className="container-veritas py-20 space-y-10">
+      <section className="container-checker py-20 space-y-10">
         <div className="max-w-2xl">
           <h2 className="text-2xl sm:text-3xl font-semibold">
             Four independent verification engines in one workspace
@@ -235,9 +235,9 @@ export default function LandingPage() {
         className="border-y py-20"
         style={{ backgroundColor: "var(--bg-surface)", borderColor: "var(--border-subtle)" }}
       >
-        <div className="container-veritas space-y-10">
+        <div className="container-checker space-y-10">
           <div className="max-w-2xl">
-            <h2 className="text-2xl sm:text-3xl font-semibold">How VeritasAI works</h2>
+            <h2 className="text-2xl sm:text-3xl font-semibold">How CheckerAI works</h2>
             <p className="mt-2 text-base" style={{ color: "var(--ink-secondary)" }}>
               From document upload to evidence-linked PDF export in three transparent stages.
             </p>
@@ -259,7 +259,7 @@ export default function LandingPage() {
       </section>
 
       {/* Privacy & Security */}
-      <section className="container-veritas py-20">
+      <section className="container-checker py-20">
         <div className="surface-panel p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-7 space-y-4">
             <div className="flex items-center gap-2 text-sm font-medium" style={{ color: "var(--accent-teal)" }}>
@@ -270,7 +270,7 @@ export default function LandingPage() {
               Your manuscripts stay private and under your control
             </h2>
             <p className="text-sm leading-relaxed" style={{ color: "var(--ink-secondary)" }}>
-              VeritasAI runs local analysis engines first and only queries disclosed public scholarly
+              CheckerAI runs local analysis engines first and only queries disclosed public scholarly
               and encyclopedia APIs (Wikipedia, Crossref, OpenAlex) when external verification is
               enabled. Uploaded files are isolated per account, never trained on, and deletable at
               any time.
@@ -301,7 +301,7 @@ export default function LandingPage() {
         className="border-y py-20"
         style={{ backgroundColor: "var(--bg-surface)", borderColor: "var(--border-subtle)" }}
       >
-        <div className="container-veritas space-y-10">
+        <div className="container-checker space-y-10">
           <div className="max-w-2xl">
             <h2 className="text-2xl sm:text-3xl font-semibold">Transparent, free-first deployment</h2>
             <p className="mt-2 text-base" style={{ color: "var(--ink-secondary)" }}>
@@ -384,7 +384,7 @@ export default function LandingPage() {
       </section>
 
       {/* FAQ */}
-      <section id="faq" className="container-veritas py-20 space-y-8">
+      <section id="faq" className="container-checker py-20 space-y-8">
         <h2 className="text-2xl sm:text-3xl font-semibold">Frequently asked questions</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {FAQS.map((item) => (
@@ -399,7 +399,7 @@ export default function LandingPage() {
       </section>
 
       {/* Final CTA */}
-      <section className="container-veritas pb-10">
+      <section className="container-checker pb-10">
         <div
           className="surface-panel p-8 lg:p-12 flex flex-col md:flex-row items-start md:items-center justify-between gap-6"
           style={{ borderColor: "var(--accent-teal-strong)" }}

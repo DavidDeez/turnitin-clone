@@ -11,7 +11,7 @@ from sklearn.metrics.pairwise import cosine_similarity
 
 from app.core.config import get_settings
 
-ENGINE_VERSION = "veritas-factcheck-1.1.0"
+ENGINE_VERSION = "checker-factcheck-1.1.0"
 
 SENTENCE_RE = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9\"'“\(])|\n{2,}")
 WORD_RE = re.compile(r"[a-zA-Z0-9]+")

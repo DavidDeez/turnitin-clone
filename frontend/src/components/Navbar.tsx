@@ -41,7 +41,7 @@ export function Navbar() {
         backdropFilter: "blur(8px)",
       }}
     >
-      <div className="container-veritas h-16 flex items-center justify-between gap-4">
+      <div className="container-checker h-16 flex items-center justify-between gap-4">
         <Link
           href={user ? "/dashboard" : "/"}
           className="flex items-center gap-2.5 font-semibold text-lg tracking-tight"
@@ -57,7 +57,7 @@ export function Navbar() {
           >
             <ShieldCheck className="w-4 h-4" />
           </span>
-          <span>VeritasAI</span>
+          <span>CheckerAI</span>
         </Link>
 
         <nav className="hidden md:flex items-center gap-6" aria-label="Primary navigation">

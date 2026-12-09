@@ -1,4 +1,4 @@
-# VeritasAI REST API Documentation
+# CheckerAI REST API Documentation
 
 Base URL (local development): `http://localhost:8000/api/v1`  
 Interactive OpenAPI / Swagger UI: `http://localhost:8000/docs`

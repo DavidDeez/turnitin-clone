@@ -1,9 +1,9 @@
-# VeritasAI Production Deployment Guide
+# CheckerAI Production Deployment Guide
 
 ## 1. Database Setup (PostgreSQL + pgvector)
 For production, use PostgreSQL 16+ with the `pgvector` extension:
 ```env
-DATABASE_URL=postgresql+psycopg://veritasai:<strong-password>@<db-host>:5432/veritasai
+DATABASE_URL=postgresql+psycopg://checkerai:<strong-password>@<db-host>:5432/checkerai
 ```
 Run Alembic migrations before starting the API:
 ```bash

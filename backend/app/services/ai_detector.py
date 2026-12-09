@@ -9,7 +9,7 @@ import numpy as np
 
 from app.core.config import get_settings
 
-ENGINE_VERSION = "veritas-aidetect-1.1.0"
+ENGINE_VERSION = "checker-aidetect-1.1.0"
 MIN_WORDS_FOR_DETECTION = 40
 
 SENTENCE_RE = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9\"'“\(])")
@@ -160,7 +160,7 @@ def run_ai_text_detection(text: str) -> Dict[str, Any]:
         return {
             "status": "insufficient_text",
             "detector_mode": "unavailable",
-            "model_name": settings.hf_ai_text_model if settings.enable_hf_models else "veritas-stylometric-v1",
+            "model_name": settings.hf_ai_text_model if settings.enable_hf_models else "checker-stylometric-v1",
             "model_version": ENGINE_VERSION,
             "document_score": None,
             "classification": "inconclusive",
@@ -280,7 +280,7 @@ def run_ai_text_detection(text: str) -> Dict[str, Any]:
     return {
         "status": "completed",
         "detector_mode": "transformer_classifier" if using_hf else "stylometric_heuristic",
-        "model_name": settings.hf_ai_text_model if using_hf else "VeritasAI Stylometric Analyzer (Burstiness + Lexical + Discourse)",
+        "model_name": settings.hf_ai_text_model if using_hf else "CheckerAI Stylometric Analyzer (Burstiness + Lexical + Discourse)",
         "model_version": ENGINE_VERSION,
         "document_score": doc_score,
         "classification": _classify_indicator(doc_score),

@@ -11,11 +11,11 @@ export function Footer() {
         borderColor: "var(--border-subtle)",
       }}
     >
-      <div className="container-veritas py-12 grid grid-cols-1 md:grid-cols-4 gap-8">
+      <div className="container-checker py-12 grid grid-cols-1 md:grid-cols-4 gap-8">
         <div className="md:col-span-2">
           <div className="flex items-center gap-2 font-semibold text-base">
             <ShieldCheck className="w-5 h-5" style={{ color: "var(--accent-teal)" }} />
-            <span>VeritasAI</span>
+            <span>CheckerAI</span>
           </div>
           <p className="mt-3 text-sm max-w-md" style={{ color: "var(--ink-muted)" }}>
             Independent content integrity and information verification platform. Built with open-source
@@ -61,8 +61,8 @@ export function Footer() {
         className="border-t py-4"
         style={{ borderColor: "var(--border-subtle)" }}
       >
-        <div className="container-veritas flex flex-col sm:flex-row justify-between gap-2 text-xs" style={{ color: "var(--ink-muted)" }}>
-          <span>VeritasAI is an independent platform and is not affiliated with Turnitin.</span>
+        <div className="container-checker flex flex-col sm:flex-row justify-between gap-2 text-xs" style={{ color: "var(--ink-muted)" }}>
+          <span>CheckerAI is an independent platform and is not affiliated with Turnitin.</span>
           <span>Similarity and AI indicators are non-conclusive and require human judgment.</span>
         </div>
       </div>

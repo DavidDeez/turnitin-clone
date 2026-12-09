@@ -1,8 +1,8 @@
-# VeritasAI — Content Integrity & Information Verification Platform
+# CheckerAI — Content Integrity & Information Verification Platform
 
 **"Know What's Original. Verify What's True."**
 
-VeritasAI is an independent, evidence-based content integrity platform built with **Next.js (TypeScript, Tailwind CSS)** and **FastAPI (Python, SQLAlchemy, Alembic)**. It unifies four independent verification engines into a single interactive integrity report:
+CheckerAI is an independent, evidence-based content integrity platform built with **Next.js (TypeScript, Tailwind CSS)** and **FastAPI (Python, SQLAlchemy, Alembic)**. It unifies four independent verification engines into a single interactive integrity report:
 
 1. **Text Similarity & Source Comparison** — Exact matching, n-gram shingling, MinHash, TF-IDF cosine similarity, and optional Sentence-Transformers embeddings, with configurable exclusions for quotations, references, bibliographies, common phrases, and minimum match length.
 2. **AI-Generated Text Pattern Analysis** — Document-, paragraph-, and sentence-level stylometric analysis and optional open-source Hugging Face RoBERTa classification, with explicit calibration status and non-conclusive disclaimers.
@@ -67,5 +67,5 @@ npm run build
 ## Ethical & Methodological Commitments
 - **Similarity is not plagiarism.** High textual overlap may reflect properly cited quotations, boilerplate methodology, or shared facts.
 - **AI writing scores are not proof of authorship.** Detection is statistical and uncalibrated unless evaluated on your domain.
-- **No fabricated evidence.** VeritasAI never invents citations, source URLs, or detection percentages when a model or source is unavailable.
-- **Independent platform.** VeritasAI is not affiliated with Turnitin and does not claim access to proprietary institutional repositories.
+- **No fabricated evidence.** CheckerAI never invents citations, source URLs, or detection percentages when a model or source is unavailable.
+- **Independent platform.** CheckerAI is not affiliated with Turnitin and does not claim access to proprietary institutional repositories.

@@ -35,7 +35,7 @@ export default function SettingsPage() {
 
   if (loading) {
     return (
-      <div className="container-veritas py-16 text-sm" style={{ color: "var(--ink-muted)" }}>
+      <div className="container-checker py-16 text-sm" style={{ color: "var(--ink-muted)" }}>
         Loading settings...
       </div>
     );
@@ -43,7 +43,7 @@ export default function SettingsPage() {
 
   if (!user) {
     return (
-      <div className="container-veritas py-16 text-center space-y-4">
+      <div className="container-checker py-16 text-center space-y-4">
         <h1 className="text-2xl font-semibold">Sign in to manage settings</h1>
         <Link href="/auth" className="btn-primary">Sign in</Link>
       </div>
@@ -86,11 +86,11 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className="container-veritas py-10 max-w-4xl space-y-8">
+    <div className="container-checker py-10 max-w-4xl space-y-8">
       <div>
         <h1 className="text-2xl sm:text-3xl font-semibold">Account, retention & corpus settings</h1>
         <p className="text-sm mt-1" style={{ color: "var(--ink-muted)" }}>
-          Control how long VeritasAI retains your documents and manage your private reference corpus.
+          Control how long CheckerAI retains your documents and manage your private reference corpus.
         </p>
       </div>
 
@@ -113,7 +113,7 @@ export default function SettingsPage() {
               required
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
-              className="input-veritas"
+              className="input-checker"
             />
           </div>
           <div className="space-y-1.5">
@@ -122,7 +122,7 @@ export default function SettingsPage() {
               type="text"
               value={organization}
               onChange={(e) => setOrganization(e.target.value)}
-              className="input-veritas"
+              className="input-checker"
             />
           </div>
         </div>
@@ -137,7 +137,7 @@ export default function SettingsPage() {
             max={365}
             value={retentionDays}
             onChange={(e) => setRetentionDays(Number(e.target.value))}
-            className="input-veritas"
+            className="input-checker"
           />
         </div>
 

@@ -8,7 +8,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 # Configure isolated test environment BEFORE importing app modules
-_TEST_DIR = Path(tempfile.mkdtemp(prefix="veritasai_test_"))
+_TEST_DIR = Path(tempfile.mkdtemp(prefix="checkerai_test_"))
 os.environ["DATABASE_URL"] = f"sqlite:///{_TEST_DIR / 'test.db'}"
 os.environ["UPLOAD_DIR"] = str(_TEST_DIR / "uploads")
 os.environ["ARTIFACT_DIR"] = str(_TEST_DIR / "artifacts")
@@ -40,7 +40,7 @@ def client():
 def register_and_login(client: TestClient, email: str, password: str = "SecurePass123!", name: str = "Test Researcher") -> dict:
     resp = client.post(
         "/api/v1/auth/register",
-        json={"email": email, "password": password, "full_name": name, "organization": "Veritas Lab"},
+        json={"email": email, "password": password, "full_name": name, "organization": "Checker Lab"},
     )
     if resp.status_code == 409:
         resp = client.post("/api/v1/auth/login", json={"email": email, "password": password})

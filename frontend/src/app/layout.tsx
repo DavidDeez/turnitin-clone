@@ -12,7 +12,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "VeritasAI — Content Integrity & Information Verification Platform",
+  title: "CheckerAI — Content Integrity & Information Verification Platform",
   description:
     "Analyze text originality, AI writing patterns, image authenticity, and factual claims in one evidence-based content integrity platform.",
 };

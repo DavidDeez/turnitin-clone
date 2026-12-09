@@ -13,7 +13,7 @@ from sklearn.metrics.pairwise import cosine_similarity
 
 from app.core.config import get_settings
 
-ENGINE_VERSION = "veritas-sim-1.2.0"
+ENGINE_VERSION = "checker-sim-1.2.0"
 
 COMMON_ACADEMIC_PHRASES = {
     "in conclusion it can be seen that",

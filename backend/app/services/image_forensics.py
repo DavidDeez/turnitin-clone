@@ -11,7 +11,7 @@ from PIL import ExifTags, Image, ImageChops, ImageEnhance
 from app.core.config import get_settings
 from app.core.storage import save_artifact_bytes
 
-ENGINE_VERSION = "veritas-imgforensics-1.0.0"
+ENGINE_VERSION = "checker-imgforensics-1.0.0"
 
 _HF_IMG_CLASSIFIER = None
 _HF_IMG_ATTEMPTED = False

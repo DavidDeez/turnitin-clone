@@ -2,15 +2,15 @@ services:
   postgres:
     image: pgvector/pgvector:pg16
     environment:
-      POSTGRES_USER: veritasai
-      POSTGRES_PASSWORD: veritasai_dev_password
-      POSTGRES_DB: veritasai
+      POSTGRES_USER: checkerai
+      POSTGRES_PASSWORD: checkerai_dev_password
+      POSTGRES_DB: checkerai
     ports:
       - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U veritasai"]
+      test: ["CMD-SHELL", "pg_isready -U checkerai"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -27,7 +27,7 @@ services:
     env_file:
       - .env.example
     environment:
-      DATABASE_URL: postgresql+psycopg://veritasai:veritasai_dev_password@postgres:5432/veritasai
+      DATABASE_URL: postgresql+psycopg://checkerai:checkerai_dev_password@postgres:5432/checkerai
       REDIS_URL: redis://redis:6379/0
       FRONTEND_ORIGIN: http://localhost:3000
     ports:

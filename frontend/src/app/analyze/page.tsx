@@ -160,7 +160,7 @@ export default function AnalyzePage() {
 
   if (authLoading) {
     return (
-      <div className="container-veritas py-16 text-sm" style={{ color: "var(--ink-muted)" }}>
+      <div className="container-checker py-16 text-sm" style={{ color: "var(--ink-muted)" }}>
         Loading workspace...
       </div>
     );
@@ -168,7 +168,7 @@ export default function AnalyzePage() {
 
   if (!user) {
     return (
-      <div className="container-veritas py-16">
+      <div className="container-checker py-16">
         <div className="surface-panel max-w-lg mx-auto p-8 text-center space-y-4">
           <h1 className="text-2xl font-semibold">Sign in to analyze documents</h1>
           <p className="text-sm" style={{ color: "var(--ink-secondary)" }}>
@@ -189,7 +189,7 @@ export default function AnalyzePage() {
   }
 
   return (
-    <div className="container-veritas py-10 space-y-8">
+    <div className="container-checker py-10 space-y-8">
       <div>
         <h1 className="text-2xl sm:text-3xl font-semibold">Document analysis workspace</h1>
         <p className="text-sm mt-1" style={{ color: "var(--ink-secondary)" }}>
@@ -303,7 +303,7 @@ export default function AnalyzePage() {
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g., Literature Review Draft — Chapter 2"
-              className="input-veritas"
+              className="input-checker"
             />
           </div>
 
@@ -358,7 +358,7 @@ export default function AnalyzePage() {
                 value={textInput}
                 onChange={(e) => setTextInput(e.target.value)}
                 placeholder="Paste your essay, article, research manuscript, or factual claims here..."
-                className="input-veritas font-sans text-sm leading-relaxed"
+                className="input-checker font-sans text-sm leading-relaxed"
               />
               <div className="text-xs text-right" style={{ color: "var(--ink-muted)" }}>
                 {textInput.trim() ? textInput.trim().split(/\s+/).length : 0} words
@@ -376,7 +376,7 @@ export default function AnalyzePage() {
                 value={urlInput}
                 onChange={(e) => setUrlInput(e.target.value)}
                 placeholder="https://en.wikipedia.org/wiki/..."
-                className="input-veritas"
+                className="input-checker"
               />
               <p className="text-xs" style={{ color: "var(--ink-muted)" }}>
                 Private, loopback, and internal network addresses are blocked for security.
