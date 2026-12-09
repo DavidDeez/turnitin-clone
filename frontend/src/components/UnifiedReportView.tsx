@@ -77,6 +77,71 @@ export function UnifiedReportView({ report: initialReport }: { report: UnifiedRe
       ? `${Math.round(report.ai_detection.document_score * 100)}%`
       : report.ai_detection?.status || "Not run";
 
+  const aiPct =
+    report.ai_detection?.document_score !== null &&
+    report.ai_detection?.document_score !== undefined
+      ? Math.round(report.ai_detection.document_score * 100)
+      : null;
+
+  const primaryVerdict = (() => {
+    if (report.image_analyses.length > 0 && !report.extracted_text.trim()) {
+      const markers = report.image_analyses.flatMap((im) =>
+        Array.isArray(im.manipulation_indicators?.ai_metadata_markers)
+          ? (im.manipulation_indicators.ai_metadata_markers as string[])
+          : []
+      );
+      if (markers.length > 0) {
+        return {
+          headline: "AI / Generative Provenance Metadata Detected",
+          badge: "Image metadata flag",
+          accent: "var(--status-danger)",
+          summary: `This image contains embedded generator or provenance markers (${markers[0]}). Inspect the Image Forensics tab for full EXIF and header details.`,
+        };
+      }
+      return {
+        headline: "No AI Generator Metadata Detected in Image Headers",
+        badge: "Image inspected",
+        accent: "var(--accent-teal)",
+        summary:
+          "No generative AI provenance chunks (C2PA, Stable Diffusion, ComfyUI, Midjourney, DALL-E) were found in the image metadata. Note that stripped or missing metadata does not prove authenticity.",
+      };
+    }
+
+    if (aiPct === null) {
+      return {
+        headline: "Insufficient Text for AI Writing Determination",
+        badge: "Inconclusive",
+        accent: "var(--ink-muted)",
+        summary: `This document has ${report.word_count} words (at least 40 words are required for AI writing pattern analysis). Text similarity is ${report.overview.overall_similarity_pct}%.`,
+      };
+    }
+
+    if (aiPct >= 68) {
+      return {
+        headline: `${aiPct}% Likely AI-Generated Writing Patterns`,
+        badge: "High AI indicator",
+        accent: "var(--status-danger)",
+        summary: `This text shows strong statistical patterns associated with AI-generated writing (${report.ai_detection?.flagged_passage_percentage ?? 0}% of passages flagged), alongside ${report.overview.overall_similarity_pct}% text overlap and ${report.overview.claims_contradicted} factual conflict(s).`,
+      };
+    }
+
+    if (aiPct >= 45) {
+      return {
+        headline: `${aiPct}% Mixed or Potentially AI-Assisted Writing`,
+        badge: "Moderate AI indicator",
+        accent: "var(--status-warning)",
+        summary: `Parts of this document exhibit uniform phrasing or AI-associated discourse markers (${report.ai_detection?.flagged_passage_percentage ?? 0}% of passages flagged), with ${report.overview.overall_similarity_pct}% text overlap across indexed sources.`,
+      };
+    }
+
+    return {
+      headline: `${100 - aiPct}% Likely Human-Written (${aiPct}% AI Indicator)`,
+      badge: "Low AI indicator",
+      accent: "var(--status-success)",
+      summary: `Writing rhythm, vocabulary diversity, and sentence variation align primarily with human authorship. Text similarity is ${report.overview.overall_similarity_pct}% with ${report.overview.claims_supported} supported claim(s).`,
+    };
+  })();
+
   return (
     <div className="container-checker py-8 space-y-6">
       {report.is_sample && (
@@ -159,6 +224,34 @@ export function UnifiedReportView({ report: initialReport }: { report: UnifiedRe
           {exportError}
         </div>
       )}
+
+      {/* Primary Verdict Box */}
+      <section
+        className="surface-panel p-6 sm:p-7 space-y-3"
+        style={{ borderLeft: `4px solid ${primaryVerdict.accent}` }}
+      >
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <span
+            className="text-xs font-semibold px-2.5 py-1 rounded-md border"
+            style={{
+              borderColor: primaryVerdict.accent,
+              color: primaryVerdict.accent,
+              backgroundColor: "var(--bg-canvas)",
+            }}
+          >
+            {primaryVerdict.badge}
+          </span>
+          <span className="text-xs" style={{ color: "var(--ink-muted)" }}>
+            Primary integrity verdict · statistical indicator, not sole proof
+          </span>
+        </div>
+        <h2 className="text-2xl sm:text-3xl font-semibold" style={{ color: "var(--ink-primary)" }}>
+          {primaryVerdict.headline}
+        </h2>
+        <p className="text-sm leading-relaxed max-w-3xl" style={{ color: "var(--ink-secondary)" }}>
+          {primaryVerdict.summary}
+        </p>
+      </section>
 
       {/* Executive Summary Strip */}
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
