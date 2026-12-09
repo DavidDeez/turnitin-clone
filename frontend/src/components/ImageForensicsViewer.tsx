@@ -179,7 +179,26 @@ export function ImageForensicsViewer({ items }: { items: ImageAnalysisItem[] }) 
                   </dd>
                   <dt style={{ color: "var(--ink-muted)" }}>Software tag</dt>
                   <dd style={{ color: "var(--ink-primary)" }}>{String(meta.software || "Not recorded")}</dd>
+                  <dt style={{ color: "var(--ink-muted)" }}>C2PA credentials</dt>
+                  <dd style={{ color: "var(--ink-primary)" }}>{meta.has_c2pa ? "Present" : "Not detected"}</dd>
+                  <dt style={{ color: "var(--ink-muted)" }}>JPEG quality est.</dt>
+                  <dd style={{ color: "var(--ink-primary)" }}>{String(meta.estimated_jpeg_quality || "n/a")}</dd>
                 </dl>
+                {Array.isArray(ind.ai_metadata_markers) && (ind.ai_metadata_markers as string[]).length > 0 && (
+                  <div
+                    className="p-3 rounded-lg border text-xs space-y-1 mt-2"
+                    style={{ borderColor: "var(--status-warning)", backgroundColor: "var(--bg-canvas)" }}
+                  >
+                    <div className="font-semibold" style={{ color: "var(--status-warning)" }}>
+                      Provenance / AI generator metadata markers found
+                    </div>
+                    <ul className="list-disc pl-4 space-y-0.5" style={{ color: "var(--ink-secondary)" }}>
+                      {(ind.ai_metadata_markers as string[]).map((m, idx) => (
+                        <li key={idx}>{m}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
               </div>
 
               <div className="space-y-2 text-sm">

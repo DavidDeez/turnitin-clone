@@ -1,7 +1,7 @@
 import crypto from "crypto";
 import type { SimilarityMatch } from "@/lib/types";
 
-export const SIMILARITY_ENGINE_VERSION = "checker-sim-ts-1.2.0";
+export const SIMILARITY_ENGINE_VERSION = "checker-sim-2.0.0-multisource";
 
 const COMMON_PHRASES = [
   "in conclusion it can be seen that",
@@ -10,15 +10,20 @@ const COMMON_PHRASES = [
   "this paper aims to investigate",
   "further research is needed to",
   "it is important to note that",
+  "on the other hand it is",
+  "plays a crucial role in",
 ];
 
 const STOPWORDS = new Set([
-  "about", "after", "again", "against", "because", "before", "being", "between",
-  "could", "during", "every", "first", "found", "great", "however", "including",
-  "large", "might", "other", "should", "since", "small", "state", "still", "study",
-  "their", "there", "these", "thing", "think", "those", "three", "through", "under",
-  "using", "where", "which", "while", "within", "without", "would", "that", "this",
-  "with", "from", "have", "were", "been", "they", "them", "than", "into", "over",
+  "about", "above", "after", "again", "against", "almost", "along", "also", "although",
+  "among", "another", "around", "because", "before", "being", "below", "between", "both",
+  "could", "during", "each", "either", "every", "first", "found", "from", "further",
+  "great", "have", "having", "however", "including", "into", "large", "many", "might",
+  "more", "most", "much", "must", "neither", "never", "only", "other", "over", "same",
+  "several", "should", "since", "small", "some", "state", "still", "study", "such",
+  "than", "that", "their", "them", "then", "there", "these", "they", "thing", "think",
+  "this", "those", "three", "through", "under", "until", "upon", "using", "very", "were",
+  "what", "when", "where", "which", "while", "with", "within", "without", "would",
 ]);
 
 export interface CorpusDoc {
@@ -29,12 +34,25 @@ export interface CorpusDoc {
   text: string;
 }
 
+export interface SourceBreakdownItem {
+  source_title: string;
+  source_url: string | null;
+  source_scope: string;
+  matched_words: number;
+  contribution_pct: number;
+  match_count: number;
+  top_match_type: string;
+}
+
 interface SentenceSpan {
   text: string;
   start: number;
   end: number;
   wordCount: number;
   norm: string;
+  stems: string[];
+  shingles3: Set<string>;
+  shingles4: Set<string>;
   inRefs: boolean;
   isQuoted: boolean;
   isCommon: boolean;
@@ -44,7 +62,21 @@ function normalize(s: string): string {
   return (s.toLowerCase().match(/[a-z0-9']+/g) || []).join(" ");
 }
 
-function shingles(norm: string, k = 3): Set<string> {
+function lightStem(word: string): string {
+  if (word.length <= 4) return word;
+  return word
+    .replace(/(ations|ation|ities|ility|ments|ment|iness|ingly|edly|ally|ical|ious|eous|able|ible|ance|ence|ship|less|ness|ings|ing|ers|ies|ied|ive|ize|ise|ful|ous|est|ed|es|ly|s)$/, "")
+    || word;
+}
+
+function extractContentStems(norm: string): string[] {
+  return norm
+    .split(" ")
+    .filter((w) => w.length > 2 && !STOPWORDS.has(w))
+    .map(lightStem);
+}
+
+function makeShingles(norm: string, k: number): Set<string> {
   const w = norm.split(" ").filter(Boolean);
   if (w.length < k) return norm ? new Set([norm]) : new Set();
   const out = new Set<string>();
@@ -62,22 +94,28 @@ function jaccard(a: Set<string>, b: Set<string>): number {
   return union ? inter / union : 0;
 }
 
-function tokenCosine(normA: string, normB: string): number {
-  const wordsA = normA.split(" ").filter((w) => w.length > 2 && !STOPWORDS.has(w));
-  const wordsB = normB.split(" ").filter((w) => w.length > 2 && !STOPWORDS.has(w));
-  if (!wordsA.length || !wordsB.length) return 0;
-  const freqA = new Map<string, number>();
-  const freqB = new Map<string, number>();
-  for (const w of wordsA) freqA.set(w, (freqA.get(w) || 0) + 1);
-  for (const w of wordsB) freqB.set(w, (freqB.get(w) || 0) + 1);
+function stemCosine(stemsA: string[], stemsB: string[], idf: Map<string, number>): number {
+  if (!stemsA.length || !stemsB.length) return 0;
+  const fA = new Map<string, number>();
+  const fB = new Map<string, number>();
+  for (const w of stemsA) fA.set(w, (fA.get(w) || 0) + 1);
+  for (const w of stemsB) fB.set(w, (fB.get(w) || 0) + 1);
+
   let dot = 0;
   let magA = 0;
   let magB = 0;
-  for (const [k, v] of freqA) {
-    magA += v * v;
-    if (freqB.has(k)) dot += v * (freqB.get(k) || 0);
+  for (const [k, v] of fA) {
+    const w = v * (idf.get(k) || 1.0);
+    magA += w * w;
+    if (fB.has(k)) {
+      const wb = (fB.get(k) || 0) * (idf.get(k) || 1.0);
+      dot += w * wb;
+    }
   }
-  for (const v of freqB.values()) magB += v * v;
+  for (const [k, v] of fB) {
+    const w = v * (idf.get(k) || 1.0);
+    magB += w * w;
+  }
   return magA && magB ? dot / (Math.sqrt(magA) * Math.sqrt(magB)) : 0;
 }
 
@@ -111,55 +149,200 @@ function splitSentences(text: string): SentenceSpan[] {
     );
     const isCommon = COMMON_PHRASES.some((p) => norm.includes(p)) && wc <= 14;
 
-    spans.push({ text: stripped, start: idx, end, wordCount: wc, norm, inRefs, isQuoted, isCommon });
+    spans.push({
+      text: stripped,
+      start: idx,
+      end,
+      wordCount: wc,
+      norm,
+      stems: extractContentStems(norm),
+      shingles3: makeShingles(norm, 3),
+      shingles4: makeShingles(norm, 4),
+      inRefs,
+      isQuoted,
+      isCommon,
+    });
   }
   return spans;
 }
 
-async function fetchWikipediaCandidates(text: string): Promise<CorpusDoc[]> {
-  const words = (text.match(/[A-Za-z]{5,}/g) || []).map((w) => w.toLowerCase()).filter((w) => !STOPWORDS.has(w));
-  if (words.length < 6) return [];
-  const freq = new Map<string, number>();
-  for (const w of words) freq.set(w, (freq.get(w) || 0) + 1);
-  const query = [...freq.entries()]
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, 5)
-    .map(([k]) => k)
-    .join(" ");
+function buildSectionQueries(spans: SentenceSpan[]): string[] {
+  const active = spans.filter((s) => !s.inRefs && s.wordCount >= 6);
+  if (!active.length) return [];
 
-  try {
-    const sr = await fetch(
-      `https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(query)}&srlimit=2&format=json`,
-      { headers: { "User-Agent": "CheckerAI/1.0" }, signal: AbortSignal.timeout(5000) }
-    );
-    if (!sr.ok) return [];
-    const data = await sr.json();
-    const hits: Array<{ title: string }> = data?.query?.search || [];
-    const out: CorpusDoc[] = [];
-    for (const hit of hits.slice(0, 2)) {
-      const ex = await fetch(
-        `https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&exchars=5000&titles=${encodeURIComponent(hit.title)}&format=json`,
-        { headers: { "User-Agent": "CheckerAI/1.0" }, signal: AbortSignal.timeout(5000) }
-      );
-      if (!ex.ok) continue;
-      const exJson = await ex.json();
-      const pages = Object.values(exJson?.query?.pages || {}) as Array<{ extract?: string }>;
-      for (const page of pages) {
-        if (page.extract && page.extract.length > 120) {
-          out.push({
-            id: null,
-            title: `Wikipedia: ${hit.title}`,
-            url: `https://en.wikipedia.org/wiki/${encodeURIComponent(hit.title.replace(/ /g, "_"))}`,
-            scope: "wikipedia",
-            text: page.extract,
-          });
+  // Pick up to 3 evenly spaced sections (beginning, middle, end) for broad multi-source coverage
+  const buckets: SentenceSpan[][] =
+    active.length <= 4
+      ? [active]
+      : [
+          active.slice(0, Math.ceil(active.length / 3)),
+          active.slice(Math.ceil(active.length / 3), Math.ceil((2 * active.length) / 3)),
+          active.slice(Math.ceil((2 * active.length) / 3)),
+        ];
+
+  const queries: string[] = [];
+  for (const b of buckets) {
+    const freq = new Map<string, number>();
+    for (const sp of b) {
+      for (const w of sp.norm.split(" ")) {
+        if (w.length >= 5 && !STOPWORDS.has(w)) {
+          freq.set(w, (freq.get(w) || 0) + 1);
         }
       }
     }
-    return out;
-  } catch {
-    return [];
+    const q = [...freq.entries()]
+      .sort((a, b2) => b2[1] - a[1])
+      .slice(0, 5)
+      .map(([k]) => k)
+      .join(" ");
+    if (q && !queries.includes(q)) queries.push(q);
   }
+  return queries;
+}
+
+async function fetchWikipedia(queries: string[]): Promise<CorpusDoc[]> {
+  const seenTitles = new Set<string>();
+  const out: CorpusDoc[] = [];
+
+  await Promise.all(
+    queries.slice(0, 3).map(async (q) => {
+      try {
+        const sr = await fetch(
+          `https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(q)}&srlimit=2&format=json`,
+          { headers: { "User-Agent": "CheckerAI/2.0" }, signal: AbortSignal.timeout(4500) }
+        );
+        if (!sr.ok) return;
+        const hits: Array<{ title: string }> = (await sr.json())?.query?.search || [];
+        for (const h of hits.slice(0, 2)) {
+          if (seenTitles.has(h.title)) continue;
+          seenTitles.add(h.title);
+          const ex = await fetch(
+            `https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&exchars=6500&titles=${encodeURIComponent(h.title)}&format=json`,
+            { headers: { "User-Agent": "CheckerAI/2.0" }, signal: AbortSignal.timeout(4500) }
+          );
+          if (!ex.ok) continue;
+          const pages = Object.values((await ex.json())?.query?.pages || {}) as Array<{ extract?: string }>;
+          for (const p of pages) {
+            if (p.extract && p.extract.length > 100) {
+              out.push({
+                id: null,
+                title: `Wikipedia: ${h.title}`,
+                url: `https://en.wikipedia.org/wiki/${encodeURIComponent(h.title.replace(/ /g, "_"))}`,
+                scope: "wikipedia",
+                text: p.extract,
+              });
+            }
+          }
+        }
+      } catch {
+        // ignore transient errors
+      }
+    })
+  );
+  return out;
+}
+
+async function fetchOpenAlex(queries: string[]): Promise<CorpusDoc[]> {
+  const out: CorpusDoc[] = [];
+  const seen = new Set<string>();
+
+  await Promise.all(
+    queries.slice(0, 2).map(async (q) => {
+      try {
+        const r = await fetch(
+          `https://api.openalex.org/works?search=${encodeURIComponent(q)}&per-page=4`,
+          { headers: { "User-Agent": "CheckerAI/2.0" }, signal: AbortSignal.timeout(4500) }
+        );
+        if (!r.ok) return;
+        const items = (await r.json())?.results || [];
+        for (const item of items) {
+          const title = String(item.display_name || "").trim();
+          if (!title || seen.has(title)) continue;
+          seen.add(title);
+          const inv = (item.abstract_inverted_index || {}) as Record<string, number[]>;
+          const pairs: Array<[number, string]> = [];
+          for (const [word, positions] of Object.entries(inv)) {
+            for (const pos of positions) pairs.push([pos, word]);
+          }
+          pairs.sort((a, b) => a[0] - b[0]);
+          const abstract = pairs.map((p) => p[1]).join(" ");
+          const body = abstract.length > 80 ? `${title}. ${abstract}` : title;
+          out.push({
+            id: null,
+            title: `OpenAlex: ${title.slice(0, 180)}`,
+            url: String(item.doi || item.id || ""),
+            scope: "openalex",
+            text: body.slice(0, 4000),
+          });
+        }
+      } catch {
+        // ignore
+      }
+    })
+  );
+  return out;
+}
+
+async function fetchCrossref(queries: string[]): Promise<CorpusDoc[]> {
+  const out: CorpusDoc[] = [];
+  const q = queries[0];
+  if (!q) return out;
+  try {
+    const r = await fetch(
+      `https://api.crossref.org/works?query=${encodeURIComponent(q)}&rows=4`,
+      { headers: { "User-Agent": "CheckerAI/2.0" }, signal: AbortSignal.timeout(4500) }
+    );
+    if (!r.ok) return out;
+    const items = (await r.json())?.message?.items || [];
+    for (const item of items) {
+      const title = Array.isArray(item.title) ? String(item.title[0] || "") : "";
+      const abstract = String(item.abstract || "").replace(/<[^>]+>/g, " ").trim();
+      if (!title && !abstract) continue;
+      const doiUrl = item.URL || (item.DOI ? `https://doi.org/${item.DOI}` : null);
+      out.push({
+        id: null,
+        title: `Crossref: ${title.slice(0, 180)}`,
+        url: doiUrl ? String(doiUrl) : null,
+        scope: "crossref",
+        text: `${title}. ${abstract}`.slice(0, 3000),
+      });
+    }
+  } catch {
+    // ignore
+  }
+  return out;
+}
+
+async function fetchArxiv(queries: string[]): Promise<CorpusDoc[]> {
+  const out: CorpusDoc[] = [];
+  const q = queries[0];
+  if (!q) return out;
+  try {
+    const r = await fetch(
+      `https://export.arxiv.org/api/query?search_query=all:${encodeURIComponent(q)}&start=0&max_results=3`,
+      { headers: { "User-Agent": "CheckerAI/2.0" }, signal: AbortSignal.timeout(4500) }
+    );
+    if (!r.ok) return out;
+    const xml = await r.text();
+    const entries = xml.match(/<entry>[\s\S]*?<\/entry>/g) || [];
+    for (const entry of entries) {
+      const title = (entry.match(/<title>([\s\S]*?)<\/title>/)?.[1] || "").replace(/\s+/g, " ").trim();
+      const summary = (entry.match(/<summary>([\s\S]*?)<\/summary>/)?.[1] || "").replace(/\s+/g, " ").trim();
+      const idUrl = (entry.match(/<id>([\s\S]*?)<\/id>/)?.[1] || "").trim();
+      if (title && summary.length > 60) {
+        out.push({
+          id: null,
+          title: `arXiv: ${title.slice(0, 180)}`,
+          url: idUrl || null,
+          scope: "arxiv",
+          text: `${title}. ${summary}`.slice(0, 3500),
+        });
+      }
+    }
+  } catch {
+    // ignore
+  }
+  return out;
 }
 
 export async function runSimilarityEngine(
@@ -197,6 +380,7 @@ export async function runSimilarityEngine(
         excluded_references_count: 0,
         unmatched_pct: 100,
         corpus_documents_searched: corpus.length,
+        source_breakdown: [] as SourceBreakdownItem[],
         disclaimer: "Similarity measures textual overlap against indexed sources only and does not establish plagiarism.",
       },
       matches: [] as SimilarityMatch[],
@@ -205,17 +389,37 @@ export async function runSimilarityEngine(
 
   const allCorpus = [...corpus];
   if (enableExternalSources) {
-    const wiki = await fetchWikipediaCandidates(text);
-    allCorpus.push(...wiki);
+    const queries = buildSectionQueries(docSpans);
+    if (queries.length) {
+      const [wiki, openAlex, crossref, arxiv] = await Promise.all([
+        fetchWikipedia(queries),
+        fetchOpenAlex(queries),
+        fetchCrossref(queries),
+        fetchArxiv(queries),
+      ]);
+      allCorpus.push(...wiki, ...openAlex, ...crossref, ...arxiv);
+    }
   }
 
-  const srcPool: Array<{ doc: CorpusDoc; span: SentenceSpan; sh: Set<string> }> = [];
+  const srcPool: Array<{ doc: CorpusDoc; span: SentenceSpan }> = [];
   for (const c of allCorpus) {
     for (const sp of splitSentences(c.text)) {
-      if (sp.wordCount >= 4) {
-        srcPool.push({ doc: c, span: sp, sh: shingles(sp.norm, 3) });
-      }
+      if (sp.wordCount >= 4) srcPool.push({ doc: c, span: sp });
     }
+  }
+
+  // Compute IDF weights across all doc + source sentences for sharper TF-IDF cosine matching
+  const df = new Map<string, number>();
+  const totalSents = docSpans.length + srcPool.length;
+  for (const s of docSpans) {
+    for (const st of new Set(s.stems)) df.set(st, (df.get(st) || 0) + 1);
+  }
+  for (const item of srcPool) {
+    for (const st of new Set(item.span.stems)) df.set(st, (df.get(st) || 0) + 1);
+  }
+  const idf = new Map<string, number>();
+  for (const [k, count] of df) {
+    idf.set(k, Math.log((totalSents + 1) / (count + 1)) + 1);
   }
 
   const matches: SimilarityMatch[] = [];
@@ -228,6 +432,7 @@ export async function runSimilarityEngine(
     else if (ds.isCommon && excludeCommon) exclReason = "common_phrase";
     else if (ds.wordCount < minWords) exclReason = "below_minimum_word_threshold";
 
+    // Internal repetition check
     if (ds.wordCount >= minWords && seenInternal.has(ds.norm)) {
       const prev = seenInternal.get(ds.norm)!;
       matches.push({
@@ -251,26 +456,37 @@ export async function runSimilarityEngine(
     if (ds.wordCount >= minWords) seenInternal.set(ds.norm, ds);
 
     if (!srcPool.length) continue;
-    const dSh = shingles(ds.norm, 3);
+
     let bestScore = 0;
     let bestMatch: { doc: CorpusDoc; span: SentenceSpan; matchType: string; score: number } | null = null;
 
     for (const item of srcPool) {
-      const jacc = jaccard(dSh, item.sh);
-      const cos = tokenCosine(ds.norm, item.span.norm);
+      const j3 = jaccard(ds.shingles3, item.span.shingles3);
+      const j4 = jaccard(ds.shingles4, item.span.shingles4);
+      const cos = stemCosine(ds.stems, item.span.stems, idf);
+
       const isExact =
         ds.norm === item.span.norm ||
-        (ds.norm.length >= 30 && item.span.norm.includes(ds.norm)) ||
-        jacc >= 0.85;
-      const score = isExact ? Math.max(0.96, jacc, cos) : Math.max(jacc, cos);
-      if (score > bestScore) {
+        (ds.norm.length >= 28 && item.span.norm.includes(ds.norm)) ||
+        j4 >= 0.78 ||
+        j3 >= 0.84;
+
+      const combined = isExact ? Math.max(0.95, j3, cos) : Math.max(j3, j4 * 1.05, cos);
+
+      if (combined > bestScore) {
         let mType = "";
         if (isExact) mType = "exact";
-        else if (cos >= 0.62 || jacc >= 0.42) mType = "near_duplicate";
-        else if (cos >= 0.48 && jacc >= 0.2) mType = "paraphrase";
+        else if (cos >= 0.56 || j3 >= 0.36 || j4 >= 0.28) mType = "near_duplicate";
+        else if (cos >= 0.44 && ds.stems.length >= 5) mType = "paraphrase";
+
         if (mType) {
-          bestScore = score;
-          bestMatch = { doc: item.doc, span: item.span, matchType: mType, score: Number(Math.min(1, score).toFixed(4)) };
+          bestScore = combined;
+          bestMatch = {
+            doc: item.doc,
+            span: item.span,
+            matchType: mType,
+            score: Number(Math.min(1, combined).toFixed(4)),
+          };
         }
       }
     }
@@ -298,7 +514,33 @@ export async function runSimilarityEngine(
   const active = matches.filter((m) => !m.excluded);
   const matchedWords = Math.min(totalWords, active.reduce((a, m) => a + m.word_count, 0));
   const overallPct = Number(((matchedWords / totalWords) * 100).toFixed(2));
-  const uniqueSources = new Set(active.map((m) => `${m.source_title}|${m.source_url || ""}`));
+
+  // Turnitin-style Ranked Match Overview by Source
+  const bySource = new Map<string, SourceBreakdownItem>();
+  for (const m of active) {
+    const key = `${m.source_title}||${m.source_url || ""}`;
+    const existing = bySource.get(key);
+    if (existing) {
+      existing.matched_words += m.word_count;
+      existing.match_count += 1;
+      existing.contribution_pct = Number(
+        Math.min(100, (existing.matched_words / totalWords) * 100).toFixed(1)
+      );
+      if (m.match_type === "exact") existing.top_match_type = "exact";
+    } else {
+      bySource.set(key, {
+        source_title: m.source_title,
+        source_url: m.source_url,
+        source_scope: m.source_scope,
+        matched_words: m.word_count,
+        contribution_pct: Number(Math.min(100, (m.word_count / totalWords) * 100).toFixed(1)),
+        match_count: 1,
+        top_match_type: m.match_type,
+      });
+    }
+  }
+
+  const sourceBreakdown = [...bySource.values()].sort((a, b) => b.matched_words - a.matched_words);
 
   return {
     engineVersion: SIMILARITY_ENGINE_VERSION,
@@ -306,13 +548,15 @@ export async function runSimilarityEngine(
       overall_similarity_pct: overallPct,
       matched_words: matchedWords,
       total_words: totalWords,
-      matching_sources_count: uniqueSources.size,
+      matching_sources_count: sourceBreakdown.length,
       matched_passages_count: active.length,
       excluded_quotations_count: matches.filter((m) => m.exclusion_reason === "quoted_text").length,
       excluded_references_count: matches.filter((m) => m.exclusion_reason === "references_or_bibliography").length,
       unmatched_pct: Number(Math.max(0, 100 - overallPct).toFixed(2)),
       corpus_documents_searched: allCorpus.length,
-      disclaimer: "Similarity measures textual overlap against indexed sources only. It does not establish plagiarism.",
+      source_breakdown: sourceBreakdown,
+      disclaimer:
+        "Similarity measures textual overlap against indexed public and local sources only (Wikipedia, OpenAlex, Crossref, arXiv, and local history). It does not establish plagiarism.",
     },
     matches,
   };

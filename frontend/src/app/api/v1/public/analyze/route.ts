@@ -72,19 +72,35 @@ export async function POST(request: Request) {
             height: parsed.imageMeta.height,
             file_format: parsed.imageMeta.format,
             phash: parsed.imageMeta.fingerprint,
-            synthetic_status: "unavailable",
+            synthetic_status: parsed.imageMeta.aiMetadataMarkers.length > 0 ? "metadata_flag" : "unavailable",
             synthetic_likelihood: null,
-            synthetic_model: "Optional local HF vision model not enabled",
+            synthetic_model:
+              parsed.imageMeta.aiMetadataMarkers.length > 0
+                ? "Provenance / Metadata Signature Inspector"
+                : "Optional neural vision model not enabled",
             manipulation_indicators: {
-              ela_mean_error: "Run local Python worker for pixel ELA map",
-              ela_anomalous_blocks: 0,
+              ela_mean_error: parsed.imageMeta.estimatedJpegQuality || "Not JPEG / uncompressed",
+              ela_anomalous_blocks: parsed.imageMeta.aiMetadataMarkers.length,
               copy_move_candidate_pairs: 0,
+              dqt_table_count: parsed.imageMeta.dqtTableCount,
               editing_software_detected: parsed.imageMeta.software,
-              assessment: "metadata_inspection_completed",
+              ai_metadata_markers: parsed.imageMeta.aiMetadataMarkers,
+              assessment:
+                parsed.imageMeta.aiMetadataMarkers.length > 0
+                  ? "ai_or_provenance_metadata_detected"
+                  : parsed.imageMeta.software
+                  ? "editing_software_tag_present"
+                  : "metadata_inspection_completed",
             },
             metadata: {
               has_exif: parsed.imageMeta.hasExif,
+              camera_make: parsed.imageMeta.cameraMake,
+              camera_model: parsed.imageMeta.cameraModel,
+              datetime_original: parsed.imageMeta.dateTimeOriginal,
               software: parsed.imageMeta.software,
+              has_gps: parsed.imageMeta.hasGps,
+              has_c2pa: parsed.imageMeta.hasC2pa,
+              estimated_jpeg_quality: parsed.imageMeta.estimatedJpegQuality,
               width: parsed.imageMeta.width,
               height: parsed.imageMeta.height,
               format: parsed.imageMeta.format,
@@ -207,7 +223,10 @@ export async function POST(request: Request) {
         claims_contradicted: claimsContradicted,
         claims_unverified: claimsUnverified,
         citation_issues: citationIssues,
-        image_flags: 0,
+        image_flags: imageAnalyses.reduce(
+          (acc, im) => acc + ((im.manipulation_indicators?.ela_anomalous_blocks as number) || 0),
+          0
+        ),
       },
       similarity_summary: simRes.summary,
       similarity_matches: simRes.matches,

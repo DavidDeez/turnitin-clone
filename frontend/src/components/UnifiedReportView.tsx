@@ -260,6 +260,78 @@ export function UnifiedReportView({ report: initialReport }: { report: UnifiedRe
             </div>
           </div>
 
+          {Array.isArray(report.similarity_summary.source_breakdown) &&
+            (report.similarity_summary.source_breakdown as Array<{
+              source_title: string;
+              source_url: string | null;
+              source_scope: string;
+              matched_words: number;
+              contribution_pct: number;
+              match_count: number;
+              top_match_type: string;
+            }>).length > 0 && (
+              <div className="surface-panel p-5 space-y-3">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-sm font-semibold">Match overview — ranked sources</h3>
+                  <span className="text-xs" style={{ color: "var(--ink-muted)" }}>
+                    Searched {String(report.similarity_summary.corpus_documents_searched ?? 0)} sources (Wikipedia, OpenAlex, Crossref, arXiv &amp; local history)
+                  </span>
+                </div>
+                <div className="space-y-2">
+                  {(
+                    report.similarity_summary.source_breakdown as Array<{
+                      source_title: string;
+                      source_url: string | null;
+                      source_scope: string;
+                      matched_words: number;
+                      contribution_pct: number;
+                      match_count: number;
+                      top_match_type: string;
+                    }>
+                  ).map((src, idx) => (
+                    <div
+                      key={`${src.source_title}-${idx}`}
+                      className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-lg border text-xs"
+                      style={{ backgroundColor: "var(--bg-canvas)", borderColor: "var(--border-subtle)" }}
+                    >
+                      <div className="min-w-0 flex items-center gap-3">
+                        <span
+                          className="w-6 h-6 rounded-md flex items-center justify-center font-mono font-semibold shrink-0"
+                          style={{ backgroundColor: "var(--bg-elevated)", color: "var(--status-warning)" }}
+                        >
+                          {idx + 1}
+                        </span>
+                        <div className="min-w-0">
+                          <div className="font-medium truncate" style={{ color: "var(--ink-primary)" }}>
+                            {src.source_title}
+                          </div>
+                          <div style={{ color: "var(--ink-muted)" }}>
+                            {src.source_scope} · {src.match_count} passage{src.match_count > 1 ? "s" : ""} · {src.matched_words} words ({src.top_match_type.replace("_", " ")})
+                          </div>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-3 shrink-0">
+                        <span className="text-sm font-semibold" style={{ color: "var(--status-warning)" }}>
+                          {src.contribution_pct}%
+                        </span>
+                        {src.source_url && (
+                          <a
+                            href={src.source_url}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex items-center gap-1"
+                            style={{ color: "var(--accent-teal)" }}
+                          >
+                            Source <ExternalLink className="w-3.5 h-3.5" />
+                          </a>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
           {report.similarity_matches.length === 0 ? (
             <div className="surface-panel p-6 text-sm" style={{ color: "var(--ink-muted)" }}>
               No overlapping passages were matched against the indexed sources.
@@ -348,6 +420,44 @@ export function UnifiedReportView({ report: initialReport }: { report: UnifiedRe
                 <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" style={{ color: "var(--status-warning)" }} />
                 <span>{report.ai_detection.limitations}</span>
               </div>
+
+              {report.ai_detection.signals && (
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                  {[
+                    { label: "Burstiness (CV)", val: report.ai_detection.signals.burstiness_cv },
+                    { label: "Shannon entropy", val: report.ai_detection.signals.shannon_entropy },
+                    { label: "Lexical diversity (MATTR)", val: report.ai_detection.signals.mattr_lexical_diversity },
+                    { label: "AI lexicon density", val: report.ai_detection.signals.ai_lexicon_density },
+                  ]
+                    .filter((x) => x.val !== undefined)
+                    .map((metric) => (
+                      <div
+                        key={metric.label}
+                        className="p-3 rounded-lg border"
+                        style={{ backgroundColor: "var(--bg-canvas)", borderColor: "var(--border-subtle)" }}
+                      >
+                        <div style={{ color: "var(--ink-muted)" }}>{metric.label}</div>
+                        <div className="text-base font-semibold mt-1" style={{ color: "var(--ink-primary)" }}>
+                          {String(metric.val)}
+                        </div>
+                      </div>
+                    ))}
+                </div>
+              )}
+
+              {Array.isArray(report.ai_detection.signals?.top_reasons) &&
+                (report.ai_detection.signals.top_reasons as string[]).length > 0 && (
+                  <div className="space-y-1.5">
+                    <div className="text-xs font-medium" style={{ color: "var(--ink-muted)" }}>
+                      Key forensic stylometry signals triggered
+                    </div>
+                    <ul className="list-disc pl-5 text-xs space-y-1" style={{ color: "var(--ink-secondary)" }}>
+                      {(report.ai_detection.signals.top_reasons as string[]).map((reason, i) => (
+                        <li key={i}>{reason}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
 
               {report.ai_detection.paragraph_scores.length > 0 && (
                 <div className="space-y-3">
