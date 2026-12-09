@@ -12,8 +12,9 @@ export async function POST(request: Request) {
     const contentType = request.headers.get("content-type") || "";
     let text = "";
     let title = "Humanized Document";
-    let intensity: HumanizeIntensity = "deep";
+    let intensity: HumanizeIntensity = "max";
     let tone: HumanizeTone = "natural";
+    let seed = 0;
 
     if (contentType.includes("multipart/form-data")) {
       const fd = await request.formData();
@@ -21,9 +22,10 @@ export async function POST(request: Request) {
       if (!(file instanceof File)) {
         return NextResponse.json({ detail: "Please upload a DOCX, PDF, or TXT file." }, { status: 400 });
       }
-      const rawIntensity = String(fd.get("intensity") || "deep");
+      const rawIntensity = String(fd.get("intensity") || "max");
       const rawTone = String(fd.get("tone") || "natural");
-      if (["light", "balanced", "deep"].includes(rawIntensity)) intensity = rawIntensity as HumanizeIntensity;
+      seed = Number(fd.get("seed") || 0) || 0;
+      if (["light", "balanced", "deep", "max"].includes(rawIntensity)) intensity = rawIntensity as HumanizeIntensity;
       if (["natural", "academic", "conversational", "journalistic"].includes(rawTone)) tone = rawTone as HumanizeTone;
 
       const buf = Buffer.from(await file.arrayBuffer());
@@ -40,14 +42,15 @@ export async function POST(request: Request) {
       const body = await request.json();
       text = String(body.text || "").trim();
       title = String(body.title || "Humanized Text").trim();
-      if (["light", "balanced", "deep"].includes(body.intensity)) intensity = body.intensity;
+      if (["light", "balanced", "deep", "max"].includes(body.intensity)) intensity = body.intensity;
       if (["natural", "academic", "conversational", "journalistic"].includes(body.tone)) tone = body.tone;
+      seed = Number(body.seed || 0) || 0;
       if (text.length < 15) {
         return NextResponse.json({ detail: "Please enter at least 15 characters to humanize." }, { status: 400 });
       }
     }
 
-    const result = await runHumanizerEngine(text, intensity, tone);
+    const result = await runHumanizerEngine(text, intensity, tone, seed);
     const beforeAi = runAiDetectionEngine(result.originalText);
     const afterAi = runAiDetectionEngine(result.humanizedText);
 

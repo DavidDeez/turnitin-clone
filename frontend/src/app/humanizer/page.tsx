@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 
 type InputMode = "text" | "file";
-type Intensity = "light" | "balanced" | "deep";
+type Intensity = "light" | "balanced" | "deep" | "max";
 type Tone = "natural" | "academic" | "conversational" | "journalistic";
 
 interface HumanizeApiResponse {
@@ -42,8 +42,9 @@ export default function HumanizerPage() {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [dragActive, setDragActive] = useState(false);
 
-  const [intensity, setIntensity] = useState<Intensity>("deep");
+  const [intensity, setIntensity] = useState<Intensity>("max");
   const [tone, setTone] = useState<Tone>("natural");
+  const [seed, setSeed] = useState(0);
 
   const [running, setRunning] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -68,8 +69,7 @@ export default function HumanizerPage() {
     setSelectedFile(file);
   };
 
-  const handleHumanize = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const executeHumanize = async (nextSeed: number) => {
     setError(null);
     setRunning(true);
     try {
@@ -80,6 +80,7 @@ export default function HumanizerPage() {
         fd.append("file", selectedFile);
         fd.append("intensity", intensity);
         fd.append("tone", tone);
+        fd.append("seed", String(nextSeed));
         res = await fetch("/api/v1/public/humanize", { method: "POST", body: fd });
       } else {
         if (textInput.trim().length < 15) {
@@ -88,7 +89,7 @@ export default function HumanizerPage() {
         res = await fetch("/api/v1/public/humanize", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text: textInput, intensity, tone }),
+          body: JSON.stringify({ text: textInput, intensity, tone, seed: nextSeed }),
         });
       }
       const data = await res.json();
@@ -99,6 +100,17 @@ export default function HumanizerPage() {
     } finally {
       setRunning(false);
     }
+  };
+
+  const handleHumanize = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await executeHumanize(seed);
+  };
+
+  const handleReroll = async () => {
+    const next = seed + 1;
+    setSeed(next);
+    await executeHumanize(next);
   };
 
   const handleCopy = async () => {
@@ -203,6 +215,7 @@ export default function HumanizerPage() {
                 <option value="light">Light polish</option>
                 <option value="balanced">Balanced natural</option>
                 <option value="deep">Deep humanize</option>
+                <option value="max">Maximum humanize</option>
               </select>
             </label>
             <label className="flex items-center gap-2">
@@ -342,6 +355,15 @@ export default function HumanizerPage() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-lg font-semibold">Humanized output</h2>
             <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={handleReroll}
+                disabled={running}
+                className="btn-secondary text-xs"
+              >
+                <RefreshCw className="w-4 h-4" />
+                Try another variation
+              </button>
               <button type="button" onClick={handleCopy} className="btn-secondary text-xs">
                 {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
                 {copied ? "Copied" : "Copy text"}
