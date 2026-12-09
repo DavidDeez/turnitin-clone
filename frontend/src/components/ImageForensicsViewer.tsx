@@ -122,9 +122,11 @@ export function ImageForensicsViewer({ items }: { items: ImageAnalysisItem[] }) 
                 <h3 className="text-base font-semibold" style={{ color: "var(--ink-primary)" }}>
                   {img.image_label}
                 </h3>
-                <p className="text-xs mt-0.5" style={{ color: "var(--ink-muted)" }}>
-                  {img.width} × {img.height} px · {img.file_format} · dHash: {img.phash || "n/a"}
-                </p>
+                <div className="flex flex-wrap gap-x-4 text-xs mt-0.5" style={{ color: "var(--ink-muted)" }}>
+                  <span>{img.width} × {img.height} px</span>
+                  <span>{img.file_format}</span>
+                  <span className="font-mono">hash {img.phash || "n/a"}</span>
+                </div>
               </div>
               <div className="text-xs px-3 py-1.5 rounded-md border" style={{ borderColor: "var(--border-strong)", color: "var(--ink-secondary)" }}>
                 Synthetic classifier:{" "}

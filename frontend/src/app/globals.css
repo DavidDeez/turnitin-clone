@@ -1,54 +1,53 @@
-/* hallmark: v2.0.0 | theme: checker-editorial-navy | genre: modern-minimal | signature: interactive-integrity-document-viewer */
-/* critique: dark navy shell with crisp paper document surfaces, teal and indigo evidence signals, zero decorative chrome */
+/* unslop-pass: calm technical editorial · deep charcoal shell, archival paper document surface, single restrained teal signal */
 @import "tailwindcss";
 
 :root {
   --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  /* Core Dark Navy & Charcoal Workspace Tokens */
-  --bg-canvas: #0b1120;
-  --bg-surface: #111827;
-  --bg-elevated: #172033;
-  --bg-hover: #1f2a40;
-  --border-subtle: #243047;
-  --border-strong: #334155;
+  /* Architectural Charcoal Shell (no default Tailwind slate/gray goo) */
+  --bg-canvas: #0e1116;
+  --bg-surface: #141820;
+  --bg-elevated: #1b212c;
+  --bg-hover: #222936;
+  --border-subtle: #262e3d;
+  --border-strong: #374154;
 
-  /* Typography Ink Tokens */
-  --ink-primary: #f8fafc;
-  --ink-secondary: #cbd5e1;
-  --ink-muted: #94a3b8;
+  /* Ink Tokens */
+  --ink-primary: #f3f5f8;
+  --ink-secondary: #c5ccd6;
+  --ink-muted: #8b95a5;
 
-  /* Document Reading Surface (Turnitin-inspired crisp paper inside dark shell) */
-  --doc-paper: #ffffff;
-  --doc-subtle: #f1f5f9;
-  --doc-border: #cbd5e1;
-  --doc-ink: #0f172a;
-  --doc-muted: #475569;
+  /* Archival Paper Reading Surface */
+  --doc-paper: #fcfcfa;
+  --doc-subtle: #f3f2ee;
+  --doc-border: #d8d5cc;
+  --doc-ink: #16181d;
+  --doc-muted: #575e6b;
 
-  /* Accent & Evidence Signal Tokens */
-  --accent-teal: #14b8a6;
-  --accent-teal-strong: #0d9488;
-  --accent-teal-soft: rgba(20, 184, 166, 0.14);
-  --accent-indigo: #6366f1;
-  --accent-indigo-soft: rgba(99, 102, 241, 0.14);
+  /* Single Primary Accent + Semantic Signals */
+  --accent-teal: #2dd4bf;
+  --accent-teal-strong: #0f766e;
+  --accent-teal-soft: rgba(45, 212, 191, 0.08);
+  --accent-indigo: #818cf8;
+  --accent-indigo-soft: rgba(129, 140, 248, 0.08);
 
-  /* Semantic Highlight Tokens */
+  /* Document Annotation Highlights */
   --hl-sim-bg: #fef3c7;
-  --hl-sim-border: #d97706;
+  --hl-sim-border: #b45309;
   --hl-ai-bg: #e0e7ff;
-  --hl-ai-border: #4f46e5;
+  --hl-ai-border: #4338ca;
   --hl-fact-bg: #fee2e2;
-  --hl-fact-border: #dc2626;
+  --hl-fact-border: #b91c1c;
   --hl-fact-ok-bg: #dcfce7;
   --hl-fact-ok-border: #15803d;
   --hl-cit-bg: #cffafe;
   --hl-cit-border: #0e7490;
 
   /* Status Tokens */
-  --status-success: #22c55e;
-  --status-warning: #f59e0b;
-  --status-danger: #ef4444;
+  --status-success: #34d399;
+  --status-warning: #fbbf24;
+  --status-danger: #f87171;
   --status-info: #38bdf8;
 }
 
@@ -70,7 +69,7 @@ h4 {
   overflow-wrap: break-word;
   min-width: 0;
   color: var(--ink-primary);
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
 }
 
 :focus-visible {
@@ -80,7 +79,7 @@ h4 {
 
 .container-checker {
   width: 100%;
-  max-width: 1240px;
+  max-width: 1180px;
   margin-left: auto;
   margin-right: auto;
   padding-left: 1.5rem;
@@ -90,14 +89,14 @@ h4 {
 .surface-panel {
   background-color: var(--bg-surface);
   border: 1px solid var(--border-subtle);
-  border-radius: 10px;
+  border-radius: 6px;
 }
 
 .document-paper {
   background-color: var(--doc-paper);
   color: var(--doc-ink);
   border: 1px solid var(--doc-border);
-  border-radius: 10px;
+  border-radius: 6px;
 }
 
 .btn-primary {
@@ -109,19 +108,19 @@ h4 {
   color: var(--ink-primary);
   font-weight: 500;
   font-size: 0.9375rem;
-  padding: 0.625rem 1.15rem;
-  border-radius: 8px;
+  padding: 0.6rem 1.15rem;
+  border-radius: 6px;
   border: 1px solid var(--accent-teal);
   cursor: pointer;
-  transition: background-color 150ms ease, transform 150ms ease;
+  transition: background-color 140ms ease;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background-color: var(--accent-teal);
+  background-color: #115e59;
 }
 
 .btn-primary:disabled {
-  opacity: 0.55;
+  opacity: 0.5;
   cursor: not-allowed;
 }
 
@@ -134,11 +133,11 @@ h4 {
   color: var(--ink-primary);
   font-weight: 500;
   font-size: 0.9375rem;
-  padding: 0.625rem 1.15rem;
-  border-radius: 8px;
+  padding: 0.6rem 1.1rem;
+  border-radius: 6px;
   border: 1px solid var(--border-strong);
   cursor: pointer;
-  transition: background-color 150ms ease, border-color 150ms ease;
+  transition: background-color 140ms ease, border-color 140ms ease;
 }
 
 .btn-secondary:hover:not(:disabled) {
@@ -151,7 +150,7 @@ h4 {
   background-color: var(--bg-canvas);
   color: var(--ink-primary);
   border: 1px solid var(--border-strong);
-  border-radius: 8px;
+  border-radius: 6px;
   padding: 0.625rem 0.875rem;
   font-size: 0.9375rem;
 }

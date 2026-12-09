@@ -1,160 +1,125 @@
 import React from "react";
 import Link from "next/link";
-import {
-  FileText,
-  Sparkles,
-  Image as ImageIcon,
-  Scale,
-  ArrowRight,
-  Lock,
-} from "lucide-react";
 import { AnalyzeWorkspace } from "@/components/AnalyzeWorkspace";
 
 const ENGINES = [
   {
-    icon: FileText,
-    title: "Text similarity & overlap",
+    title: "Text similarity",
     description:
-      "Exact sentence matching, 3-gram shingling, and cosine similarity against your local history and public Wikipedia articles, with quote and bibliography exclusions.",
-    note: "Overlap is not plagiarism.",
+      "Checks exact sentences, 3-gram and 4-gram shingles, and stemmed cosine overlap across Wikipedia, OpenAlex, Crossref, arXiv, and your local history.",
+    note: "Overlap measures textual similarity, not plagiarism.",
   },
   {
-    icon: Sparkles,
-    title: "AI writing pattern analysis",
+    title: "AI writing patterns",
     description:
-      "Document- and paragraph-level burstiness, lexical diversity, and discourse-marker indicators with explicit calibration status and non-conclusive disclaimers.",
-    note: "Statistical indicator only, never sole proof.",
+      "Scores burstiness, Shannon word entropy, lexical diversity, transition uniformity, and phrasing across paragraphs and sentences.",
+    note: "Uncalibrated statistical indicator; requires human review.",
   },
   {
-    icon: ImageIcon,
-    title: "Image metadata & forensics",
+    title: "Image provenance",
     description:
-      "Inspect dimensions, format signatures, EXIF presence, editing software markers, and cryptographic fingerprints on PNG, JPG, JPEG, and WEBP uploads.",
+      "Reads dimensions, EXIF tags, C2PA credentials, JPEG quantization tables, and embedded generator chunks from PNG, JPG, and WEBP files.",
     note: "Missing EXIF metadata does not prove tampering.",
   },
   {
-    icon: Scale,
-    title: "Factual claim & citation check",
+    title: "Claims and citations",
     description:
-      "Extracts checkable factual claims, retrieves live evidence from Wikipedia and Crossref, checks academic citations, and returns Unverified when evidence is insufficient.",
-    note: "Evidence-backed verdicts with source links.",
+      "Extracts factual statements, retrieves live passages from Wikipedia, OpenAlex, and Crossref, and checks academic citations.",
+    note: "Returns Unverified when retrieved evidence is insufficient.",
   },
 ];
 
 const FAQS = [
   {
-    q: "Does a high similarity percentage mean a document is plagiarized?",
-    a: "No. Text similarity measures lexical overlap with indexed sources. Properly cited quotations or standard methodology language can raise similarity without misconduct.",
+    q: "Does a high similarity score prove plagiarism?",
+    a: "No. Text similarity measures overlap with indexed sources. Properly cited quotations or standard technical phrasing can raise similarity without misconduct.",
   },
   {
-    q: "Can AI detection scores be used as sole proof of AI authorship?",
-    a: "No. AI writing indicators are statistical and uncalibrated. Formal academic writing and non-native English prose can trigger false positives. Human review is mandatory.",
+    q: "Should AI indicators be used alone for discipline?",
+    a: "No. AI indicators are statistical and uncalibrated. Formal academic prose and non-native English writing can trigger false positives.",
   },
   {
-    q: "Do I need an account to upload files, text, or images?",
-    a: "No. You can upload PDF, DOCX, TXT, PNG, JPG, or WEBP files, paste prose, or analyze public URLs directly on this page with no login wall.",
+    q: "Where are my analyzed reports stored?",
+    a: "Reports are stored locally in your browser history and can be cleared anytime from the History page. Uploaded files are never used for model training.",
   },
   {
-    q: "Where are my reports stored?",
-    a: "Your analysis history is stored privately in your own browser storage and can be cleared at any time from the History page. Uploaded files are never used to train AI models.",
+    q: "Which external sources are queried?",
+    a: "When external verification is enabled, short search queries are sent to Wikipedia, OpenAlex, Crossref, and arXiv. You can disable external lookups in Options.",
   },
 ];
 
 export default function HomePage() {
   return (
     <div>
-      {/* Hero + Instant Unrestricted Upload Workspace */}
+      {/* Hero + Immediate Analyzer */}
       <section className="border-b" style={{ borderColor: "var(--border-subtle)" }}>
         <div className="container-checker py-10 lg:py-14 space-y-8">
-          <div className="max-w-3xl space-y-3">
-            <h1 className="text-3xl sm:text-5xl font-semibold leading-[1.1]">
-              Know What&apos;s Original. Verify What&apos;s True.
-            </h1>
-            <p className="text-base sm:text-lg" style={{ color: "var(--ink-secondary)" }}>
-              Analyze text originality, AI writing patterns, image authenticity, and factual claims
-              in one content integrity workspace — upload a file, paste text, or drop an image below.
-            </p>
-            <div className="pt-1">
-              <Link
-                href="/sample-report"
-                className="inline-flex items-center gap-1.5 text-sm font-medium"
-                style={{ color: "var(--accent-teal)" }}
-              >
-                Explore Sample Report
-                <ArrowRight className="w-4 h-4" />
-              </Link>
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div className="max-w-2xl space-y-2.5">
+              <h1 className="text-3xl sm:text-5xl font-semibold leading-[1.08]">
+                Know What&apos;s Original. Verify What&apos;s True.
+              </h1>
+              <p className="text-base" style={{ color: "var(--ink-secondary)" }}>
+                Check text originality, AI writing patterns, image provenance, and factual claims in one workspace.
+              </p>
             </div>
+            <Link
+              href="/sample-report"
+              className="text-sm font-medium underline underline-offset-4 shrink-0"
+              style={{ color: "var(--accent-teal)" }}
+            >
+              Explore sample report
+            </Link>
           </div>
 
           <AnalyzeWorkspace />
         </div>
       </section>
 
-      {/* Four Independent Engines */}
-      <section className="container-checker py-16 space-y-8">
-        <div className="max-w-2xl">
-          <h2 className="text-2xl sm:text-3xl font-semibold">
-            Four independent verification engines
-          </h2>
-          <p className="mt-2 text-sm sm:text-base" style={{ color: "var(--ink-secondary)" }}>
-            Every report records engine versions, links directly to retrieved sources, and states
-            its methodological limitations.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {ENGINES.map((engine) => {
-            const Icon = engine.icon;
-            return (
-              <div key={engine.title} className="surface-panel p-6 space-y-2.5">
-                <div className="flex items-center gap-3">
-                  <span
-                    className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0"
-                    style={{
-                      backgroundColor: "var(--accent-teal-soft)",
-                      color: "var(--accent-teal)",
-                    }}
-                  >
-                    <Icon className="w-5 h-5" />
-                  </span>
-                  <h3 className="text-base font-semibold">{engine.title}</h3>
-                </div>
-                <p className="text-sm leading-relaxed" style={{ color: "var(--ink-secondary)" }}>
-                  {engine.description}
-                </p>
-                <p className="text-xs" style={{ color: "var(--ink-muted)" }}>
-                  {engine.note}
-                </p>
-              </div>
-            );
-          })}
+      {/* Capabilities — clean 4-column typographic grid, zero icon-in-box filler */}
+      <section className="container-checker py-16">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+          {ENGINES.map((engine) => (
+            <div
+              key={engine.title}
+              className="pt-4 border-t space-y-2.5"
+              style={{ borderColor: "var(--border-strong)" }}
+            >
+              <h2 className="text-base font-semibold">{engine.title}</h2>
+              <p className="text-sm leading-relaxed" style={{ color: "var(--ink-secondary)" }}>
+                {engine.description}
+              </p>
+              <p className="text-xs" style={{ color: "var(--ink-muted)" }}>
+                {engine.note}
+              </p>
+            </div>
+          ))}
         </div>
       </section>
 
-      {/* Privacy & FAQ */}
+      {/* FAQ — hairline-divided, no nested cards */}
       <section
         id="faq"
         className="border-t py-16"
         style={{ backgroundColor: "var(--bg-surface)", borderColor: "var(--border-subtle)" }}
       >
-        <div className="container-checker space-y-10">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <h2 className="text-2xl font-semibold">Frequently asked questions</h2>
+        <div className="container-checker space-y-8">
+          <div className="flex items-baseline justify-between gap-4">
+            <h2 className="text-xl font-semibold">Methodology notes</h2>
             <Link
               href="/privacy"
-              className="inline-flex items-center gap-1.5 text-sm font-medium"
-              style={{ color: "var(--accent-teal)" }}
+              className="text-sm underline underline-offset-4"
+              style={{ color: "var(--ink-secondary)" }}
             >
-              <Lock className="w-4 h-4" />
-              Privacy & methodology
+              Privacy and data handling
             </Link>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-6">
             {FAQS.map((item) => (
               <div
                 key={item.q}
-                className="p-5 rounded-lg border space-y-2"
-                style={{ backgroundColor: "var(--bg-canvas)", borderColor: "var(--border-subtle)" }}
+                className="pt-4 border-t space-y-1.5"
+                style={{ borderColor: "var(--border-subtle)" }}
               >
                 <h3 className="text-sm font-semibold">{item.q}</h3>
                 <p className="text-sm leading-relaxed" style={{ color: "var(--ink-secondary)" }}>

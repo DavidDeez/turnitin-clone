@@ -129,7 +129,7 @@ export function InteractiveDocumentViewer({ report }: { report: UnifiedReport })
           sourceTitle: topEv?.source_title,
           sourceUrl: topEv?.source_url,
           originalPassage: topEv?.excerpt,
-          scoreLabel: `${c.claim_type} · ${c.confidence_level} confidence`,
+          scoreLabel: `${c.claim_type}, ${c.confidence_level} confidence`,
         });
       }
     }

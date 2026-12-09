@@ -165,13 +165,16 @@ export function UnifiedReportView({ report: initialReport }: { report: UnifiedRe
       {/* Report Header */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="min-w-0">
-          <div className="text-xs font-mono" style={{ color: "var(--accent-teal)" }}>
-            {report.report_code} · {new Date(report.created_at).toLocaleString()}
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-mono" style={{ color: "var(--accent-teal)" }}>
+            <span>{report.report_code}</span>
+            <span style={{ color: "var(--ink-muted)" }}>{new Date(report.created_at).toLocaleString()}</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-semibold mt-1">{report.title}</h1>
-          <p className="text-sm mt-1" style={{ color: "var(--ink-muted)" }}>
-            {report.word_count.toLocaleString()} words · {report.page_count} page{report.page_count > 1 ? "s" : ""} · {report.mime_type}
-          </p>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm mt-1" style={{ color: "var(--ink-muted)" }}>
+            <span>{report.word_count.toLocaleString()} words</span>
+            <span>{report.page_count} page{report.page_count > 1 ? "s" : ""}</span>
+            <span>{report.mime_type}</span>
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -227,23 +230,11 @@ export function UnifiedReportView({ report: initialReport }: { report: UnifiedRe
 
       {/* Primary Verdict Box */}
       <section
-        className="surface-panel p-6 sm:p-7 space-y-3"
+        className="surface-panel p-6 sm:p-7 space-y-2.5"
         style={{ borderLeft: `4px solid ${primaryVerdict.accent}` }}
       >
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <span
-            className="text-xs font-semibold px-2.5 py-1 rounded-md border"
-            style={{
-              borderColor: primaryVerdict.accent,
-              color: primaryVerdict.accent,
-              backgroundColor: "var(--bg-canvas)",
-            }}
-          >
-            {primaryVerdict.badge}
-          </span>
-          <span className="text-xs" style={{ color: "var(--ink-muted)" }}>
-            Primary integrity verdict · statistical indicator, not sole proof
-          </span>
+        <div className="text-xs font-medium" style={{ color: primaryVerdict.accent }}>
+          {primaryVerdict.badge}
         </div>
         <h2 className="text-2xl sm:text-3xl font-semibold" style={{ color: "var(--ink-primary)" }}>
           {primaryVerdict.headline}
@@ -370,7 +361,7 @@ export function UnifiedReportView({ report: initialReport }: { report: UnifiedRe
                     Searched {String(report.similarity_summary.corpus_documents_searched ?? 0)} sources (Wikipedia, OpenAlex, Crossref, arXiv &amp; local history)
                   </span>
                 </div>
-                <div className="space-y-2">
+                <div className="divide-y" style={{ borderColor: "var(--border-subtle)" }}>
                   {(
                     report.similarity_summary.source_breakdown as Array<{
                       source_title: string;
@@ -384,26 +375,25 @@ export function UnifiedReportView({ report: initialReport }: { report: UnifiedRe
                   ).map((src, idx) => (
                     <div
                       key={`${src.source_title}-${idx}`}
-                      className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-lg border text-xs"
-                      style={{ backgroundColor: "var(--bg-canvas)", borderColor: "var(--border-subtle)" }}
+                      className="flex flex-wrap items-center justify-between gap-3 py-3 text-xs"
                     >
-                      <div className="min-w-0 flex items-center gap-3">
-                        <span
-                          className="w-6 h-6 rounded-md flex items-center justify-center font-mono font-semibold shrink-0"
-                          style={{ backgroundColor: "var(--bg-elevated)", color: "var(--status-warning)" }}
-                        >
-                          {idx + 1}
+                      <div className="min-w-0 flex items-baseline gap-3">
+                        <span className="font-mono text-xs shrink-0" style={{ color: "var(--status-warning)" }}>
+                          {idx + 1}.
                         </span>
                         <div className="min-w-0">
                           <div className="font-medium truncate" style={{ color: "var(--ink-primary)" }}>
                             {src.source_title}
                           </div>
-                          <div style={{ color: "var(--ink-muted)" }}>
-                            {src.source_scope} · {src.match_count} passage{src.match_count > 1 ? "s" : ""} · {src.matched_words} words ({src.top_match_type.replace("_", " ")})
+                          <div className="flex flex-wrap gap-x-3 mt-0.5" style={{ color: "var(--ink-muted)" }}>
+                            <span>{src.source_scope}</span>
+                            <span>{src.match_count} passage{src.match_count > 1 ? "s" : ""}</span>
+                            <span>{src.matched_words} words</span>
+                            <span>{src.top_match_type.replace("_", " ")}</span>
                           </div>
                         </div>
                       </div>
-                      <div className="flex items-center gap-3 shrink-0">
+                      <div className="flex items-center gap-4 shrink-0">
                         <span className="text-sm font-semibold" style={{ color: "var(--status-warning)" }}>
                           {src.contribution_pct}%
                         </span>
@@ -412,7 +402,7 @@ export function UnifiedReportView({ report: initialReport }: { report: UnifiedRe
                             href={src.source_url}
                             target="_blank"
                             rel="noreferrer"
-                            className="inline-flex items-center gap-1"
+                            className="inline-flex items-center gap-1 underline underline-offset-2"
                             style={{ color: "var(--accent-teal)" }}
                           >
                             Source <ExternalLink className="w-3.5 h-3.5" />

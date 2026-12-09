@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ShieldCheck, Menu, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 
 const NAV_LINKS = [
   { href: "/", label: "Analyze" },
@@ -20,40 +20,30 @@ export function Navbar() {
     <header
       className="sticky top-0 z-40 border-b"
       style={{
-        backgroundColor: "rgba(11, 17, 32, 0.94)",
+        backgroundColor: "var(--bg-canvas)",
         borderColor: "var(--border-subtle)",
-        backdropFilter: "blur(8px)",
       }}
     >
-      <div className="container-checker h-16 flex items-center justify-between gap-4">
+      <div className="container-checker h-14 flex items-center justify-between gap-4">
         <Link
           href="/"
-          className="flex items-center gap-2.5 font-semibold text-lg tracking-tight"
+          className="font-semibold text-base tracking-tight"
           style={{ color: "var(--ink-primary)" }}
         >
-          <span
-            className="w-8 h-8 rounded-lg flex items-center justify-center"
-            style={{
-              backgroundColor: "var(--accent-teal-soft)",
-              border: "1px solid var(--accent-teal)",
-              color: "var(--accent-teal)",
-            }}
-          >
-            <ShieldCheck className="w-4 h-4" />
-          </span>
-          <span>CheckerAI</span>
+          CheckerAI
         </Link>
 
-        <nav className="hidden md:flex items-center gap-6" aria-label="Primary navigation">
+        <nav className="hidden md:flex items-center gap-7" aria-label="Primary navigation">
           {NAV_LINKS.map((item) => {
             const active = pathname === item.href;
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                className="text-sm font-medium"
+                className="text-sm"
                 style={{
-                  color: active ? "var(--accent-teal)" : "var(--ink-secondary)",
+                  color: active ? "var(--ink-primary)" : "var(--ink-muted)",
+                  fontWeight: active ? 500 : 400,
                 }}
               >
                 {item.label}
@@ -62,15 +52,9 @@ export function Navbar() {
           })}
         </nav>
 
-        <div className="hidden md:flex items-center gap-3">
-          <Link href="/sample-report" className="btn-secondary !py-1.5 !px-3.5 text-sm">
-            Explore Sample Report
-          </Link>
-        </div>
-
         <button
           type="button"
-          className="md:hidden p-2 rounded-md"
+          className="md:hidden p-2 rounded"
           style={{ color: "var(--ink-secondary)" }}
           aria-label="Toggle navigation menu"
           onClick={() => setMobileOpen((v) => !v)}
@@ -81,7 +65,7 @@ export function Navbar() {
 
       {mobileOpen && (
         <div
-          className="md:hidden border-t px-6 py-4 flex flex-col gap-3"
+          className="md:hidden border-t px-6 py-3 flex flex-col gap-2.5"
           style={{
             backgroundColor: "var(--bg-surface)",
             borderColor: "var(--border-subtle)",
@@ -92,7 +76,7 @@ export function Navbar() {
               key={item.href}
               href={item.href}
               onClick={() => setMobileOpen(false)}
-              className="text-sm py-1.5"
+              className="text-sm py-1"
               style={{ color: "var(--ink-secondary)" }}
             >
               {item.label}

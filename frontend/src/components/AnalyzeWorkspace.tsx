@@ -302,8 +302,8 @@ export function AnalyzeWorkspace() {
           </div>
           <div className="text-xs" style={{ color: "var(--ink-muted)" }}>
             {mode === "image"
-              ? "PNG, JPG, JPEG, WEBP (up to 20 MB) · EXIF metadata & forensic inspection"
-              : "PDF, DOCX, TXT, PNG, JPG, JPEG, WEBP (up to 20 MB) · No account required"}
+              ? "PNG, JPG, JPEG, or WEBP up to 20 MB"
+              : "PDF, DOCX, TXT, PNG, JPG, or WEBP up to 20 MB"}
           </div>
         </div>
       )}
@@ -392,28 +392,23 @@ export function AnalyzeWorkspace() {
       )}
 
       {/* Submit Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-        <span className="text-xs" style={{ color: "var(--ink-muted)" }}>
-          No sign-in required. Reports are generated live and saved privately in your browser.
-        </span>
-        <div className="flex items-center gap-2">
-          {running && (
-            <button type="button" onClick={handleCancel} className="btn-secondary text-sm">
-              <XCircle className="w-4 h-4" />
-              Cancel
-            </button>
-          )}
-          <button type="submit" disabled={running} className="btn-primary text-sm">
-            {running ? (
-              <>
-                <Loader2 className="w-4 h-4 animate-spin" />
-                Analyzing...
-              </>
-            ) : (
-              "Analyze now"
-            )}
+      <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
+        {running && (
+          <button type="button" onClick={handleCancel} className="btn-secondary text-sm">
+            <XCircle className="w-4 h-4" />
+            Cancel
           </button>
-        </div>
+        )}
+        <button type="submit" disabled={running} className="btn-primary text-sm">
+          {running ? (
+            <>
+              <Loader2 className="w-4 h-4 animate-spin" />
+              Analyzing...
+            </>
+          ) : (
+            "Run analysis"
+          )}
+        </button>
       </div>
     </form>
   );

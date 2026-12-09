@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { FileUp, Bookmark, Trash2, ArrowRight, FileCheck2 } from "lucide-react";
+import { FileUp, Bookmark, Trash2, FileCheck2 } from "lucide-react";
 import {
   clearAllLocalReports,
   deleteLocalReport,
@@ -117,8 +117,9 @@ export default function DashboardPage() {
                           <div className="font-medium" style={{ color: "var(--ink-primary)" }}>
                             {r.title}
                           </div>
-                          <div className="text-xs font-mono" style={{ color: "var(--ink-muted)" }}>
-                            {r.report_code} · {new Date(r.created_at).toLocaleString()}
+                          <div className="flex flex-wrap gap-x-3 text-xs font-mono" style={{ color: "var(--ink-muted)" }}>
+                            <span>{r.report_code}</span>
+                            <span>{new Date(r.created_at).toLocaleString()}</span>
                           </div>
                         </div>
                       </div>
@@ -140,10 +141,10 @@ export default function DashboardPage() {
                       <div className="inline-flex items-center gap-3">
                         <Link
                           href={`/reports/${r.id}`}
-                          className="inline-flex items-center gap-1 text-xs font-medium"
+                          className="text-xs font-medium underline underline-offset-2"
                           style={{ color: "var(--accent-teal)" }}
                         >
-                          Open <ArrowRight className="w-3.5 h-3.5" />
+                          Open
                         </Link>
                         <button
                           type="button"
