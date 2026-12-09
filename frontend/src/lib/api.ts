@@ -7,10 +7,15 @@ import type {
   UserProfile,
 } from "./types";
 
-export const API_BASE =
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1";
+import { isSupabaseConfigured } from "./supabase/client";
 
-export const API_ORIGIN = API_BASE.replace(/\/api\/v1\/?$/, "");
+export const API_BASE = isSupabaseConfigured()
+  ? "/api/v1"
+  : process.env.NEXT_PUBLIC_API_URL || "/api/v1";
+
+export const API_ORIGIN = API_BASE.startsWith("http")
+  ? API_BASE.replace(/\/api\/v1\/?$/, "")
+  : "";
 
 const TOKEN_KEY = "checkerai_access_token";
 

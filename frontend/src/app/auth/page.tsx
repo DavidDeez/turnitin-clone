@@ -5,11 +5,12 @@ import { useRouter } from "next/navigation";
 import { ShieldCheck, KeyRound } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
 import { api } from "@/lib/api";
+import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
 type AuthMode = "login" | "register" | "reset";
 
 export default function AuthPage() {
-  const { login, register } = useAuth();
+  const { login, register, authProvider } = useAuth();
   const router = useRouter();
   const [mode, setMode] = useState<AuthMode>("login");
   const [email, setEmail] = useState("");
@@ -45,7 +46,14 @@ export default function AuthPage() {
         });
         router.push("/dashboard");
       } else if (mode === "reset") {
-        if (!resetToken) {
+        if (authProvider === "supabase") {
+          const supabase = getSupabaseBrowserClient();
+          const { error: resetErr } = await supabase.auth.resetPasswordForEmail(email, {
+            redirectTo: `${window.location.origin}/auth`,
+          });
+          if (resetErr) throw new Error(resetErr.message);
+          setResetInfo("Password reset email sent via Supabase Auth. Check your inbox.");
+        } else if (!resetToken) {
           const res = await api.requestPasswordReset(email);
           if (res.dev_reset_token) {
             setResetToken(res.dev_reset_token);
