@@ -1,0 +1,10 @@
+# Optional Local ML & OCR Dependencies
+# Install after requirements.txt when enabling local transformer inference and OCR
+torch>=2.5.0
+transformers>=4.46.0
+sentence-transformers>=3.3.0
+rapidocr-onnxruntime>=1.3.24
+opencv-python-headless>=4.10.0.84
+psycopg[binary]>=3.2.0
+pgvector>=0.3.6
+redis>=5.2.0
